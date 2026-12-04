@@ -40,5 +40,3 @@ Run `npm run build` to type-check the code and build the static site in `dist`.
 - `src/styles.css` contains the responsive design and accessibility-related styles.
 - `public/images/kaitlyn-diuro.jpg` is the optimized portrait used on the site.
 - `public/Kaitlyn_Diuro_Resume_Website.pdf` is the downloadable resume.
-
-The public site omits the phone number and email address.

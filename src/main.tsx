@@ -2,6 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { copy } from './copy';
 import { roles } from './resume';
+import { testimonials } from './testimonials';
+import { TestimonialCarousel } from './TestimonialCarousel';
+import { PrivacyPreferences } from './PrivacyPreferences';
+import { handleAnalyticsStorage, initializeAnalytics, recheckAnalytics, trackAnalyticsEvent } from './analytics';
 import './styles.css';
 
 const linkedinUrl = 'https://www.linkedin.com/in/kaitlyndiuro';
@@ -15,7 +19,7 @@ function Header() {
           <a href="#experience">{copy.navigation.experience}</a>
           <a href="#skills">{copy.navigation.skills}</a>
           <a href="#education">{copy.navigation.education}</a>
-          <a href={linkedinUrl} target="_blank" rel="noreferrer">{copy.navigation.linkedin} <span aria-hidden="true">↗</span></a>
+          <a href={linkedinUrl} target="_blank" rel="noreferrer" onClick={() => trackAnalyticsEvent('linkedin_click')}>{copy.navigation.linkedin} <span aria-hidden="true">↗</span></a>
         </nav>
       </div>
     </header>
@@ -31,8 +35,8 @@ function Hero() {
         <p className="headline">{copy.hero.headlineFirst}<br className="desktop-break" /> {copy.hero.headlineSecond}</p>
         <p className="intro">{copy.hero.introduction}</p>
         <div className="actions">
-          <a className="button button-primary" href={linkedinUrl} target="_blank" rel="noreferrer">{copy.hero.connectOnLinkedIn} <span aria-hidden="true">↗</span></a>
-          <a className="button button-secondary" href="./Kaitlyn_Diuro_Resume_Website.pdf" download="Kaitlyn_Diuro_Resume_Website.pdf">{copy.hero.downloadResume}</a>
+          <a className="button button-primary" href={linkedinUrl} target="_blank" rel="noreferrer" onClick={() => trackAnalyticsEvent('linkedin_click')}>{copy.hero.connectOnLinkedIn} <span aria-hidden="true">↗</span></a>
+          <a className="button button-secondary" href="./Kaitlyn_Diuro_Resume_Website.pdf" download="Kaitlyn_Diuro_Resume_Website.pdf" onClick={() => trackAnalyticsEvent('resume_download')}>{copy.hero.downloadResume}</a>
         </div>
       </div>
       <div className="hero-aside">
@@ -62,6 +66,9 @@ function Experience() {
               <span className="date">{role.dates}</span>
               <h3>{role.title}</h3>
               <p className="company">{role.company}</p>
+              {role.title === 'Engineer III, Consumer Banking' && (
+                <TestimonialCarousel roleLabel="Consumer Banking" testimonials={testimonials.myca} />
+              )}
             </div>
             <ul className="role-details">
               {role.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}
@@ -112,7 +119,8 @@ function Footer() {
     <footer className="site-footer">
       <span>{copy.identity.name}</span>
       <div className="footer-links">
-        <a href={linkedinUrl} target="_blank" rel="noreferrer">{copy.navigation.linkedin} <span aria-hidden="true">↗</span></a>
+        <a href={linkedinUrl} target="_blank" rel="noreferrer" onClick={() => trackAnalyticsEvent('linkedin_click')}>{copy.navigation.linkedin} <span aria-hidden="true">↗</span></a>
+        <PrivacyPreferences />
       </div>
     </footer>
   );
@@ -142,3 +150,8 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>,
 );
+
+void initializeAnalytics();
+window.addEventListener('storage', handleAnalyticsStorage);
+window.addEventListener('pageshow', recheckAnalytics);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recheckAnalytics(); });
