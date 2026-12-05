@@ -67,7 +67,7 @@ h1 { color: var(--ink); font-family: Manrope, sans-serif; font-size: clamp(48px,
 .section-heading .eyebrow { flex: 0 0 150px; margin: 0; }
 h2 { font-family: Manrope, sans-serif; font-size: clamp(30px, 4vw, 40px); font-weight: 650; letter-spacing: -.055em; line-height: 1.2; }
 h3 { font-family: Manrope, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -.025em; line-height: 1.4; }
-.timeline { border-bottom: 1px solid var(--line); }
+.timeline { }
 .role { display: grid; grid-template-columns: minmax(200px, .78fr) minmax(0, 2fr); gap: clamp(24px, 5vw, 62px); padding-block: 26px; border-top: 1px solid var(--line); }
 .role-meta { padding-top: 2px; }
 .date { display: block; margin-bottom: 9px; color: var(--accent-dark); font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: .025em; }
