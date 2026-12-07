@@ -19,7 +19,7 @@ export const copy = {
   hero: {
     headlineFirst: 'Building thoughtful front-end experiences.',
     headlineSecond: 'Making engineering teams more effective.',
-    introduction: 'Software engineer with 9 years of experience across consumer banking and commercial lending, specializing in React, TypeScript, modular architecture, and AI-empowered engineering workflows.',
+    introduction: 'Software engineer with over 8 years of experience across consumer banking and commercial lending, specializing in React, TypeScript, modular architecture, and AI-empowered engineering workflows.',
     connectOnLinkedIn: 'Connect on LinkedIn',
     downloadResume: 'Download my resume',
   },
