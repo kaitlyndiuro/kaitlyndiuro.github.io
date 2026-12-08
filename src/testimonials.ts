@@ -11,7 +11,7 @@ export const testimonials: { gcs: Testimonial[]; myca: Testimonial[] } = {
     {
       id: '24',
       quote: 'Working with Kaitlyn is an absolute pleasure. Her level of detail and commitment to quality stand out immediately, and her product intuition makes collaboration effortless. She always takes the time to ask the right questions upfront so we’re building the right thing for our users. Even during high-stakes deadline crunches, she keeps a cool head and consistently delivers fantastic results. Kaitlyn is a brilliant engineer and a wonderful person to have on your team.',
-      attribution: 'Roope, Product Colleague',
+      attribution: 'Roope, Product Owner',
       sourceUrl: 'https://www.linkedin.com/in/kaitlyndiuro/details/recommendations/',
     },
     {
