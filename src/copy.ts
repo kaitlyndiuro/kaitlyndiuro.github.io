@@ -17,7 +17,7 @@ export const copy = {
     portraitAlt: 'Kaitlyn Diuro',
   },
   hero: {
-    headlineFirst: 'Building thoughtful front-end experiences.',
+    headlineFirst: 'Building thoughtful user experiences.',
     headlineSecond: 'Making engineering teams more effective.',
     introduction: 'Software engineer with over 8 years of experience across consumer banking and commercial lending, specializing in React, TypeScript, modular architecture, and AI-empowered engineering workflows.',
     connectOnLinkedIn: 'Connect on LinkedIn',

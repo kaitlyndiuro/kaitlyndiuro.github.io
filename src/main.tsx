@@ -5,6 +5,7 @@ import { roles } from './resume';
 import { testimonials } from './testimonials';
 import { TestimonialCarousel } from './TestimonialCarousel';
 import { PrivacyPreferences } from './PrivacyPreferences';
+import { AnimatedHeadline } from './AnimatedHeadline';
 import { handleAnalyticsStorage, initializeAnalytics, recheckAnalytics, trackAnalyticsEvent } from './analytics';
 import './styles.css';
 
@@ -33,6 +34,7 @@ function Hero() {
         <p className="eyebrow">{copy.identity.role}</p>
         <h1 id="page-title">{copy.identity.name}<span>.</span></h1>
         <p className="headline">{copy.hero.headlineFirst}<br className="desktop-break" /> {copy.hero.headlineSecond}</p>
+        <AnimatedHeadline />
         <p className="intro">{copy.hero.introduction}</p>
         <div className="actions">
           <a className="button button-primary" href={linkedinUrl} target="_blank" rel="noreferrer" onClick={() => trackAnalyticsEvent('linkedin_click')}>{copy.hero.connectOnLinkedIn} <span aria-hidden="true">↗</span></a>
