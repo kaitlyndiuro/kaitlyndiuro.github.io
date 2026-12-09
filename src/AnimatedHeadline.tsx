@@ -28,7 +28,7 @@ function prefersReducedMotion() {
 
 export function AnimatedHeadline() {
   const [playfulPhrase] = useState(() => PLAYFUL_PHRASES[Math.floor(Math.random() * PLAYFUL_PHRASES.length)]);
-  const sequence = [PHRASES[0], PHRASES[1], playfulPhrase, PHRASES[10], PHRASES[11]];
+  const sequence = [PHRASES[0], PHRASES[1], playfulPhrase, PHRASES[9], PHRASES[10]];
   const [phraseIndex, setPhraseIndex] = useState(() => (prefersReducedMotion() ? sequence.length - 1 : 0));
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
 
