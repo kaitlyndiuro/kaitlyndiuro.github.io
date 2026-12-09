@@ -9,7 +9,6 @@ export const PLAYFUL_PHRASES = [
   'agent wrangler.',
   'game changer.',
   'workflow wizard.',
-  'pixel perfectionist.',
   'edge case detective.',
   'front-end superstar.',
   'secret weapon.',

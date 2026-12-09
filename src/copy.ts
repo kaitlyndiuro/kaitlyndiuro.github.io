@@ -53,6 +53,8 @@ export const copy = {
       'OpenAI Codex',
       'Claude',
       'Agentic AI',
+      'AI-Native Development',
+      'AI Workflow Automation',
       'Agent Skills',
       'Prompt Engineering',
       'Context Engineering',
