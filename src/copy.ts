@@ -30,19 +30,21 @@ export const copy = {
   },
   skills: [
   {
-    title: 'Front-End Engineering',
+    title: 'Software Engineering',
     items: [
       'React',
       'TypeScript',
       'JavaScript',
       'HTML & CSS',
+      'Node.js',
+      'Express.js',
       'Micro-Frontends',
       'Modular Architecture',
       'REST APIs',
       'GraphQL',
       'Design Systems',
       'Responsive Design',
-      'Accessibility',
+      'Web Accessibility (WCAG)',
       'Legacy Modernization'
     ]
   },
@@ -51,10 +53,10 @@ export const copy = {
     items: [
       'GitHub Copilot',
       'OpenAI Codex',
-      'Claude',
+      'Claude Code',
+      'Agentic Workflows',
       'Agentic AI',
       'AI-Native Development',
-      'AI Workflow Automation',
       'Agent Skills',
       'Prompt Engineering',
       'Context Engineering',
@@ -67,6 +69,7 @@ export const copy = {
       'Git',
       'GitHub',
       'GitHub Actions',
+      'CI/CD',
       'Jira',
       'Confluence',
       'Figma',
@@ -74,7 +77,9 @@ export const copy = {
       'Jest',
       'React Testing Library',
       'Enzyme',
+      'Unit Testing',
       'axe DevTools',
+      'Code Review',
       'Visual QA'
     ]
   },
