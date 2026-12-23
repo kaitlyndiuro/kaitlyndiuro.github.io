@@ -205,6 +205,10 @@ li::marker { color: var(--accent); }
   h1 { font-size: clamp(32px, 9.5vw, 38px); }
 }
 
+@media (max-width: 419px) {
+  .actions { flex-direction: column; align-items: stretch; }
+}
+
 @media (min-width: 461px) and (max-width: 680px) {
   .hero { grid-template-columns: minmax(0, 1fr) clamp(140px, 25vw, 175px); }
 }
