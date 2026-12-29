@@ -1,7 +1,7 @@
 export const roles = [
   {
     "title": "Engineer III, Consumer Banking",
-    "dates": "2021 – Present",
+    "dates": "2021 – 2026",
     "company": "American Express — Remote",
     "bullets": [
       "Drove adoption of agentic workflows using GitHub Copilot, developing reusable agent skills for requirements analysis, Figma-to-UI validation, API contract verification, browser-based testing with visual and network evidence, pre-PR code audits, and deployment monitoring. Facilitated knowledge sharing and enhanced developer productivity through a living Confluence hub.",
