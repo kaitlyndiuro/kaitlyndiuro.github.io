@@ -61,7 +61,7 @@ h1 { color: var(--ink); font-family: Manrope, sans-serif; font-size: clamp(48px,
 .button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border: 1px solid transparent; border-radius: 6px; font-size: 13px; font-weight: 700; line-height: 1.3; cursor: pointer; transition: background-color .16s ease, border-color .16s ease, transform .16s ease; }
 .button:hover { transform: translateY(-1px); }
 .button-primary { background: var(--accent-dark); color: white; }
-.button-primary:hover { background: #083f39; color: white; }
+.button-primary:hover { background: var(--accent); color: white; }
 .button-secondary { border-color: #aebdb6; background: transparent; color: #233b35; }
 .button-secondary:hover { border-color: var(--accent-dark); background: var(--soft); }
 .hero-aside { position: relative; width: min(100%, 320px); aspect-ratio: 1; justify-self: center; }
