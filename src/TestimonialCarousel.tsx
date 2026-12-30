@@ -17,8 +17,7 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
   const slidesRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const count = testimonials.length;
-  if (!count) return null;
-  const active = index % count;
+  const active = count ? index % count : 0;
   useEffect(() => {
     const slides = slidesRef.current;
     if (!slides) return;
@@ -38,6 +37,8 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
       window.removeEventListener('resize', updateHeight);
     };
   }, [active, count, testimonials]);
+
+  if (!count) return null;
 
   const move = (delta: number) => setIndex((current) => (current + delta + count) % count);
   const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
