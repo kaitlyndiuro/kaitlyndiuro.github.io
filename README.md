@@ -1,42 +1,52 @@
-# Kaitlyn Diuro — Resume website
+# kaitlyndiuro.github.io
 
-A responsive React and TypeScript portfolio built with Vite. The site is static and deploys to GitHub Pages through GitHub Actions.
+My resume website: **[kaitlyndiuro.github.io](https://kaitlyndiuro.github.io/)**
 
-## Publish with GitHub Pages
+A single-page site built with React, TypeScript and Vite, hosted on GitHub Pages. React is the only runtime dependency.
 
-This project is configured to publish from the user-site repository `kaitlyndiuro.github.io`. Its URL is `https://kaitlyndiuro.github.io/`.
+## Highlights
 
-1. Create a GitHub repository named `kaitlyndiuro.github.io` if it does not already exist.
-2. In this project directory, initialize Git and push the project to the repository's `main` branch:
+- **Accessibility:** semantic landmarks, a skip link, visible focus states, managed dialog focus, and support for reduced-motion preferences.
+- **Privacy-conscious analytics:** Microsoft Clarity loads only after every check passes, and any failure leaves it off.
+- **Responsive and printable:** layouts from small phones to desktop, plus a print stylesheet.
+- **Tested before every deploy:** pull requests are linted and run the full suite, and any failure stops the release.
 
-   ```sh
-   git init -b main
-   git add .
-   git commit -m "Prepare resume site for GitHub Pages"
-   git remote add origin https://github.com/kaitlyndiuro/kaitlyndiuro.github.io.git
-   git push -u origin main
-   ```
+## How analytics work
 
-3. In the repository, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**.
-4. Open **Actions** and wait for **Deploy resume to GitHub Pages** to complete. The site will be available at `https://<your-github-username>.github.io/`.
+Before loading Clarity, the site checks that:
 
-The workflow in `.github/workflows/deploy.yml` builds the site and publishes the `dist` directory on each push to `main`. In repository **Settings → Pages**, choose **GitHub Actions** as the source.
+1. The browser isn't sending a [Global Privacy Control](https://globalprivacycontrol.org/) signal.
+2. The visitor hasn't opted out in the Privacy & Analytics dialog.
+3. The URL has no query string or unrecognized fragment, so unexpected data is never recorded.
+4. A small Cloudflare Worker confirms that the visitor is in the United States. It returns only a yes or no.
 
-## Local development
+Opting out takes effect immediately, clears Clarity's cookies and is remembered on that browser.
 
-Install Node.js 22, then run:
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `src/main.tsx` | Page layout and sections |
+| `src/copy.ts`, `src/resume.ts`, `src/testimonials.ts` | Site content, kept separate from components |
+| `src/TestimonialCarousel.tsx` | Testimonial carousel with button and swipe navigation |
+| `src/PrivacyPreferences.tsx` | Privacy dialog |
+| `src/analytics.ts` | Analytics eligibility, consent and events |
+| `analytics/worker.mjs` | Cloudflare Worker for the location check, deployed separately |
+| `public/` | Resume PDF and portrait |
+
+## Development
+
+Requires Node.js 22.22.2 or later in the 22.x line.
 
 ```sh
-npm install
-npm run dev
+npm ci
+npm run dev    # local development server
+npm run lint   # ESLint, including the React hook rules
+npm test       # lint, type-check, build and run all tests
 ```
 
-Run `npm run build` to type-check the code and build the static site in `dist`.
+Component tests use React Testing Library and Vitest. The analytics logic, Worker and build output are tested with Node's built-in test runner.
 
-## Editing the site
+## Deployment
 
-- `src/resume.ts` contains the experience history.
-- `src/main.tsx` contains the page components, headline, skills, education, and resume download link.
-- `src/styles.css` contains the responsive design and accessibility-related styles.
-- `public/images/kaitlyn-diuro.jpg` is the optimized portrait used on the site.
-- `public/Kaitlyn_Diuro_Resume_Website.pdf` is the downloadable resume.
+Merging to `main` runs the same checks and publishes `dist` to GitHub Pages through [GitHub Actions](.github/workflows/deploy.yml).

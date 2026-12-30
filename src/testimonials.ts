@@ -5,9 +5,8 @@ export type Testimonial = {
   sourceUrl?: string;
 };
 
-export const testimonials: { gcs: Testimonial[]; myca: Testimonial[] } = {
-  gcs: [],
-  myca: [
+export const testimonials: { consumerBanking: Testimonial[] } = {
+  consumerBanking: [
     {
       id: '24',
       quote: 'Working with Kaitlyn is an absolute pleasure. Her level of detail and commitment to quality stand out immediately, and her product intuition makes collaboration effortless. She always takes the time to ask the right questions upfront so we’re building the right thing for our users. Even during high-stakes deadline crunches, she keeps a cool head and consistently delivers fantastic results. Kaitlyn is a brilliant engineer and a wonderful person to have on your team.',

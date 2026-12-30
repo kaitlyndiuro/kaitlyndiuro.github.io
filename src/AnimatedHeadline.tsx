@@ -14,13 +14,8 @@ export const PLAYFUL_PHRASES = [
   'secret weapon.',
 ] as const;
 
-const PHRASES = [
-  'AI-powered innovator.',
-  'excellence champion.',
-  ...PLAYFUL_PHRASES,
-  'status quo challenger.',
-  'favorite hire.',
-] as const;
+const OPENING_PHRASES = ['AI-powered innovator.', 'excellence champion.'] as const;
+const CLOSING_PHRASES = ['status quo challenger.', 'favorite hire.'] as const;
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -28,7 +23,7 @@ function prefersReducedMotion() {
 
 export function AnimatedHeadline() {
   const [playfulPhrase] = useState(() => PLAYFUL_PHRASES[Math.floor(Math.random() * PLAYFUL_PHRASES.length)]);
-  const sequence = [PHRASES[0], PHRASES[1], playfulPhrase, PHRASES[9], PHRASES[10]];
+  const sequence = [...OPENING_PHRASES, playfulPhrase, ...CLOSING_PHRASES];
   const [phraseIndex, setPhraseIndex] = useState(() => (prefersReducedMotion() ? sequence.length - 1 : 0));
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
 

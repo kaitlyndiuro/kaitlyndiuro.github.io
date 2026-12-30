@@ -46,18 +46,18 @@ async function setup({ preference = null, gpc = false, pathname = '/', search = 
 
 test('eligible default production visit loads the standard Clarity script after Worker approval', async () => {
   const ctx = await setup();
-    await ctx.module.initializeAnalytics();
-    assert.equal(ctx.scripts.length, 1);
-    assert.equal(ctx.scripts[0].src, 'https://www.clarity.ms/tag/znv5t31x2w');
-    assert.equal(ctx.scripts[0].async, true);
-    const fetch = ctx.calls.find((call) => call[0] === 'fetch');
-    assert.equal(fetch[1], WORKER);
-    assert.equal(fetch[2].credentials, 'omit');
-    assert.equal(fetch[2].method, 'GET');
-    assert.equal(ctx.calls.some((call) => call[0] === 'consentv2' || (call[0] === 'consent' && call[1] === true)), false);
-    ctx.scripts[0].onload();
-    ctx.module.trackAnalyticsEvent('linkedin_click');
-    assert.deepEqual(globalThis.window.clarity.q.at(-1), ['event', 'linkedin_click']);
+  await ctx.module.initializeAnalytics();
+  assert.equal(ctx.scripts.length, 1);
+  assert.equal(ctx.scripts[0].src, 'https://www.clarity.ms/tag/znv5t31x2w');
+  assert.equal(ctx.scripts[0].async, true);
+  const fetch = ctx.calls.find((call) => call[0] === 'fetch');
+  assert.equal(fetch[1], WORKER);
+  assert.equal(fetch[2].credentials, 'omit');
+  assert.equal(fetch[2].method, 'GET');
+  assert.equal(ctx.calls.some((call) => call[0] === 'consentv2' || (call[0] === 'consent' && call[1] === true)), false);
+  ctx.scripts[0].onload();
+  ctx.module.trackAnalyticsEvent('linkedin_click');
+  assert.deepEqual(globalThis.window.clarity.q.at(-1), ['event', 'linkedin_click']);
 });
 
 test('GPC, opt-out, unsafe URL, denial, malformed response, and Worker errors never load Clarity', async (t) => {
@@ -73,29 +73,29 @@ test('GPC, opt-out, unsafe URL, denial, malformed response, and Worker errors ne
   ]) {
     await t.test(name, async () => {
       const ctx = await setup(options);
-        await ctx.module.initializeAnalytics();
-        assert.equal(ctx.scripts.length, 0);
-        ctx.module.trackAnalyticsEvent('linkedin_click');
-        assert.equal(ctx.calls.some((call) => call[0] === 'event'), false);
-        if (options.gpc || options.preference || options.search || options.hash) {
-          assert.equal(ctx.calls.some((call) => call[0] === 'fetch'), false);
-        }
+      await ctx.module.initializeAnalytics();
+      assert.equal(ctx.scripts.length, 0);
+      ctx.module.trackAnalyticsEvent('linkedin_click');
+      assert.equal(ctx.calls.some((call) => call[0] === 'event'), false);
+      if (options.gpc || options.preference || options.search || options.hash) {
+        assert.equal(ctx.calls.some((call) => call[0] === 'fetch'), false);
+      }
     });
   }
 });
 
 test('opting out after script insertion revokes, clears cookies, persists disabled, and reloads', async () => {
   const ctx = await setup();
-    await ctx.module.initializeAnalytics();
-    ctx.scripts[0].onload();
-    ctx.module.updateAnalyticsPreference(false);
-    assert.equal(ctx.values.get('analytics-preference'), 'disabled');
-    assert.equal(ctx.reloads, 1);
-    assert.ok(globalThis.window.clarity.q.some((call) => call[0] === 'consentv2' && call[1].analytics_Storage === 'DENIED' && call[1].ad_Storage === 'DENIED'));
-    assert.equal(globalThis.window.clarity.q.some((call) => call[0] === 'consent'), false);
-    assert.match(globalThis.document.cookie, /_clsk=.*domain=kaitlyndiuro\.github\.io/);
-    ctx.module.trackAnalyticsEvent('linkedin_click');
-    assert.equal(ctx.calls.some((call) => call[0] === 'event'), false);
+  await ctx.module.initializeAnalytics();
+  ctx.scripts[0].onload();
+  ctx.module.updateAnalyticsPreference(false);
+  assert.equal(ctx.values.get('analytics-preference'), 'disabled');
+  assert.equal(ctx.reloads, 1);
+  assert.ok(globalThis.window.clarity.q.some((call) => call[0] === 'consentv2' && call[1].analytics_Storage === 'DENIED' && call[1].ad_Storage === 'DENIED'));
+  assert.equal(globalThis.window.clarity.q.some((call) => call[0] === 'consent'), false);
+  assert.match(globalThis.document.cookie, /_clsk=.*domain=kaitlyndiuro\.github\.io/);
+  ctx.module.trackAnalyticsEvent('linkedin_click');
+  assert.equal(ctx.calls.some((call) => call[0] === 'event'), false);
 });
 
 test('duplicate initialization is single-flight and an opt-out cancels a late Worker approval', async () => {

@@ -69,7 +69,7 @@ function Experience() {
               <h3>{role.title}</h3>
               <p className="company">{role.company}</p>
               {role.title === 'Engineer III, Consumer Banking' && (
-                <TestimonialCarousel roleLabel="Consumer Banking" testimonials={testimonials.myca} />
+                <TestimonialCarousel roleLabel="Consumer Banking" testimonials={testimonials.consumerBanking} />
               )}
             </div>
             <ul className="role-details">

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { enablePreferenceFromDialog, getAnalyticsStatus, hasPreferencePersistenceFailed, retryPreferenceOptOut, subscribeAnalyticsStatus, updateAnalyticsPreference } from './analytics';
-import './styles.css';
 
 const privacyCopy = (
   <>

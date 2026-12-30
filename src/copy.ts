@@ -29,73 +29,73 @@ export const copy = {
     education: { id: 'education-title', number: '03', label: 'Background', title: 'Education & honors' },
   },
   skills: [
-  {
-    title: 'Software Engineering',
-    items: [
-      'React',
-      'TypeScript',
-      'JavaScript',
-      'HTML & CSS',
-      'Node.js',
-      'Express.js',
-      'Micro-Frontends',
-      'Modular Architecture',
-      'REST APIs',
-      'GraphQL',
-      'Design Systems',
-      'Responsive Design',
-      'Web Accessibility (WCAG)',
-      'Legacy Modernization'
-    ]
-  },
-  {
-    title: 'AI & Developer Productivity',
-    items: [
-      'GitHub Copilot',
-      'OpenAI Codex',
-      'Claude Code',
-      'Agentic Workflows',
-      'Agentic AI',
-      'AI-Native Development',
-      'Agent Skills',
-      'Prompt Engineering',
-      'Context Engineering',
-      'Automated Code Auditing'
-    ]
-  },
-  {
-    title: 'Development Tools & Quality',
-    items: [
-      'Git',
-      'GitHub',
-      'GitHub Actions',
-      'CI/CD',
-      'Jira',
-      'Confluence',
-      'Figma',
-      'Postman',
-      'Jest',
-      'React Testing Library',
-      'Enzyme',
-      'Unit Testing',
-      'axe DevTools',
-      'Code Review',
-      'Visual QA'
-    ]
-  },
-  {
-    title: 'Technical Leadership',
-    items: [
-      'Technical Design',
-      'Architecture Reviews',
-      'Mentorship',
-      'Requirements Analysis',
-      'Technical Documentation',
-      'Cross-Functional Collaboration',
-      'Agile / Scrum',
-      'Developer Enablement'
-    ]
-  },
+    {
+      title: 'Software Engineering',
+      items: [
+        'React',
+        'TypeScript',
+        'JavaScript',
+        'HTML & CSS',
+        'Node.js',
+        'Express.js',
+        'Micro-Frontends',
+        'Modular Architecture',
+        'REST APIs',
+        'GraphQL',
+        'Design Systems',
+        'Responsive Design',
+        'Web Accessibility (WCAG)',
+        'Legacy Modernization'
+      ]
+    },
+    {
+      title: 'AI & Developer Productivity',
+      items: [
+        'GitHub Copilot',
+        'OpenAI Codex',
+        'Claude Code',
+        'Agentic Workflows',
+        'Agentic AI',
+        'AI-Native Development',
+        'Agent Skills',
+        'Prompt Engineering',
+        'Context Engineering',
+        'Automated Code Auditing'
+      ]
+    },
+    {
+      title: 'Development Tools & Quality',
+      items: [
+        'Git',
+        'GitHub',
+        'GitHub Actions',
+        'CI/CD',
+        'Jira',
+        'Confluence',
+        'Figma',
+        'Postman',
+        'Jest',
+        'React Testing Library',
+        'Enzyme',
+        'Unit Testing',
+        'axe DevTools',
+        'Code Review',
+        'Visual QA'
+      ]
+    },
+    {
+      title: 'Technical Leadership',
+      items: [
+        'Technical Design',
+        'Architecture Reviews',
+        'Mentorship',
+        'Requirements Analysis',
+        'Technical Documentation',
+        'Cross-Functional Collaboration',
+        'Agile / Scrum',
+        'Developer Enablement'
+      ]
+    },
   ],
   education: {
     university: 'Villanova University',
