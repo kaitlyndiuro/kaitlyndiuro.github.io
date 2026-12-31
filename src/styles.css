@@ -587,7 +587,18 @@ li::marker {
 .privacy-dialog::backdrop {
   background: rgb(23 37 34 / 58%);
 }
+.privacy-dialog[open] {
+  display: flex;
+}
+/*
+ * On short screens, only the privacy text shrinks and scrolls, so the heading and the
+ * checkbox stay in view.
+ */
 .privacy-dialog-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
   padding: clamp(20px, 5vw, 36px);
 }
 .privacy-dialog-heading {
@@ -615,6 +626,8 @@ li::marker {
 }
 .privacy-copy-area {
   position: relative;
+  display: flex;
+  min-height: 110px;
 }
 .privacy-copy {
   max-height: 43vh;
