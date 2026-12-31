@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { TouchEvent } from 'react';
 import type { Testimonial } from './testimonials';
 import { trackAnalyticsEvent } from './analytics';
@@ -35,27 +35,17 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
   const touch = useRef<{ x: number; y: number } | null>(null);
   const count = testimonials.length;
   const active = count ? index % count : 0;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const slides = slidesRef.current;
     if (!slides) return;
     const updateHeight = () => {
-      const activeSlide = slides.children[active] as HTMLElement | undefined;
-      if (activeSlide)
-        slides.style.setProperty('--active-slide-height', `${activeSlide.offsetHeight}px`);
-      const maxHeight = Math.max(
-        ...Array.from(slides.children, (child) => (child as HTMLElement).offsetHeight),
-      );
-      slides.style.setProperty('--largest-slide-height', `${maxHeight}px`);
+      const heights = Array.from(slides.children, (child) => (child as HTMLElement).offsetHeight);
+      slides.style.setProperty('--active-slide-height', `${heights[active]}px`);
+      slides.style.setProperty('--largest-slide-height', `${Math.max(...heights)}px`);
     };
-    updateHeight();
     const observer = new ResizeObserver(updateHeight);
     Array.from(slides.children).forEach((child) => observer.observe(child));
-    window.addEventListener('resize', updateHeight);
-    document.fonts?.ready.then(updateHeight);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', updateHeight);
-    };
+    return () => observer.disconnect();
   }, [active, count, testimonials]);
 
   if (!count) return null;
@@ -120,17 +110,6 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
           <div
             key={item.id}
             className={`testimonial-slide${itemIndex === active ? ' is-active' : ''}`}
-            ref={
-              itemIndex === active
-                ? (element) => {
-                    if (element && slidesRef.current)
-                      slidesRef.current.style.setProperty(
-                        '--active-slide-height',
-                        `${element.offsetHeight}px`,
-                      );
-                  }
-                : undefined
-            }
             aria-hidden={itemIndex !== active}
             role="group"
             aria-roledescription="slide"
