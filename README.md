@@ -36,16 +36,19 @@ Opting out takes effect immediately, clears Clarity's cookies and is remembered 
 
 ## Development
 
-Requires Node.js 22.22.2 or later in the 22.x line.
+Requires Node.js 22.18 or later in the 22.x line.
 
 ```sh
 npm ci
 npm run dev    # local development server
 npm run lint   # ESLint, including the React hook rules
 npm test       # lint, type-check, build and run all tests
+npm run test:visual   # compare full-page screenshots at five widths
 ```
 
-Component tests use React Testing Library and Vitest. The analytics logic, Worker and build output are tested with Node's built-in test runner.
+Component tests use React Testing Library and Jest. The analytics logic, Worker and build output are tested with Node's built-in test runner.
+
+Playwright compares full-page screenshots on every pull request. The baselines are made on GitHub's Linux runners, so local results can differ slightly. To accept an intended visual change, add the `update-visual-baselines` label to the pull request.
 
 ## Deployment
 
