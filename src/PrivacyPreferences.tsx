@@ -86,6 +86,7 @@ export function PrivacyPreferences() {
     } else if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  // However the dialog is closed, return focus to the button that opens it.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;

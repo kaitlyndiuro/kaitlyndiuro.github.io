@@ -1,9 +1,11 @@
 const ts = require('typescript');
 
 /*
- * Compiles TypeScript and ES modules for Jest. Vite provides import.meta.env in
- * the app, but Jest runs CommonJS, which has no import.meta. Tests run as
- * non-production unless they set globalThis.__TEST_PROD__ to true.
+ * Jest can't read TypeScript or import/export as this project is set up, so this
+ * converts each file to plain JavaScript before the tests run.
+ *
+ * It also replaces import.meta.env.PROD, which only Vite provides. Tests run as if
+ * in development unless they set globalThis.__TEST_PROD__ to true.
  */
 module.exports = {
   process(source, fileName) {
