@@ -159,15 +159,6 @@ export function PrivacyPreferences() {
                 }
               />
             </label>
-            {status === 'checking' && (
-              <button
-                className="preference-disable"
-                type="button"
-                onClick={disablePreferenceFromDialog}
-              >
-                Turn analytics off
-              </button>
-            )}
           </section>
         </div>
       </dialog>

@@ -685,19 +685,6 @@ li::marker {
 .preference-control input:disabled {
   cursor: not-allowed;
 }
-.preference-disable {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--accent-dark);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
-}
 .skip-link {
   position: fixed;
   z-index: 20;

@@ -50,6 +50,19 @@ describe('PrivacyPreferences', () => {
     ).toBeTruthy();
   });
 
+  test('the checkbox works while availability is still being checked', async () => {
+    fireEvent.click(await renderPreferences());
+    expect(screen.getByText('Checking whether optional analytics are available.')).toBeTruthy();
+
+    const toggle = screen.getByRole<HTMLInputElement>('switch', {
+      name: 'Allow optional analytics',
+    });
+    expect(toggle.disabled).toBe(false);
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Turn analytics off' })).toBeNull();
+  });
+
   test('opens by itself once after the page reloads for an opt-out', async () => {
     sessionStorage.setItem('reopen-privacy-dialog', 'true');
     const trigger = await renderPreferences();
