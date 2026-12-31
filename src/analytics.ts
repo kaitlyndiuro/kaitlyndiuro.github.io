@@ -110,8 +110,8 @@ function stopAnalytics(persist: boolean) {
   }
   if (clarityReady) {
     callClarity('consentv2', { analytics_Storage: 'DENIED', ad_Storage: 'DENIED' });
-    clearFirstPartyClarityCookies();
   }
+  clearFirstPartyClarityCookies();
   if (scriptInserted && canReload && !pageReloadedForOptOut) {
     pageReloadedForOptOut = true;
     location.reload();
@@ -233,20 +233,8 @@ export function trackAnalyticsEvent(event: AnalyticsEvent) {
   callClarity('event', event);
 }
 
-export function updateAnalyticsPreference(enabled: boolean) {
-  if (!enabled) {
-    stopAnalytics(true);
-    return;
-  }
-  blockedInMemory = false;
-  try {
-    localStorage.setItem(PREFERENCE_KEY, 'enabled');
-    location.reload();
-  } catch {
-    blockedInMemory = true;
-    persistenceFailed = true;
-    publish('unavailable');
-  }
+export function disablePreferenceFromDialog() {
+  stopAnalytics(true);
 }
 
 export function enablePreferenceFromDialog() {
@@ -261,14 +249,6 @@ export function enablePreferenceFromDialog() {
     persistenceFailed = true;
     publish('unavailable');
   }
-}
-
-export function retryPreferenceOptOut() {
-  blockedInMemory = true;
-  generation += 1;
-  controller?.abort();
-  controller = undefined;
-  publish('unavailable');
 }
 
 export function hasPreferencePersistenceFailed() {
