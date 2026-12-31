@@ -11,7 +11,9 @@ export default defineConfig({
     colorScheme: 'light',
     reducedMotion: 'reduce',
     // Optional: point at a specific Chromium build (used in the cloud sandbox).
-    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+    launchOptions: process.env.PW_CHROMIUM_PATH
+      ? { executablePath: process.env.PW_CHROMIUM_PATH }
+      : {},
   },
   expect: { toHaveScreenshot: { animations: 'disabled', maxDiffPixelRatio: 0.001 } },
   projects: widths.map((width) => ({

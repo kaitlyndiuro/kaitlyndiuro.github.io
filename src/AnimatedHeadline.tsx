@@ -22,9 +22,13 @@ function prefersReducedMotion() {
 }
 
 export function AnimatedHeadline() {
-  const [playfulPhrase] = useState(() => PLAYFUL_PHRASES[Math.floor(Math.random() * PLAYFUL_PHRASES.length)]);
+  const [playfulPhrase] = useState(
+    () => PLAYFUL_PHRASES[Math.floor(Math.random() * PLAYFUL_PHRASES.length)],
+  );
   const sequence = [...OPENING_PHRASES, playfulPhrase, ...CLOSING_PHRASES];
-  const [phraseIndex, setPhraseIndex] = useState(() => (prefersReducedMotion() ? sequence.length - 1 : 0));
+  const [phraseIndex, setPhraseIndex] = useState(() =>
+    prefersReducedMotion() ? sequence.length - 1 : 0,
+  );
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
 
   useEffect(() => {
@@ -48,13 +52,32 @@ export function AnimatedHeadline() {
     <>
       <p className="animated-headline" aria-hidden="true">
         <span className="animated-headline-prefix">Your next</span>{' '}
-        <span className="animated-headline-window" style={{ '--headline-transition-ms': `${TRANSITION_DURATION_MS}ms` } as React.CSSProperties}>
-          <span className="animated-headline-track" style={{ transform: `translateY(-${phraseIndex * 1.35}em)` }}>
-            {sequence.map((phrase, index) => <span className="animated-headline-phrase" key={`${index}-${phrase}`} data-active={index === phraseIndex}>{phrase}</span>)}
+        <span
+          className="animated-headline-window"
+          style={
+            { '--headline-transition-ms': `${TRANSITION_DURATION_MS}ms` } as React.CSSProperties
+          }
+        >
+          <span
+            className="animated-headline-track"
+            style={{ transform: `translateY(-${phraseIndex * 1.35}em)` }}
+          >
+            {sequence.map((phrase, index) => (
+              <span
+                className="animated-headline-phrase"
+                key={`${index}-${phrase}`}
+                data-active={index === phraseIndex}
+              >
+                {phrase}
+              </span>
+            ))}
           </span>
         </span>
       </p>
-      <span className="testimonial-sr-only">Your next AI-powered innovator, excellence champion, status quo challenger, and favorite hire.</span>
+      <span className="testimonial-sr-only">
+        Your next AI-powered innovator, excellence champion, status quo challenger, and favorite
+        hire.
+      </span>
     </>
   );
 }

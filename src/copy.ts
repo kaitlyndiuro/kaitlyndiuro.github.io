@@ -19,14 +19,20 @@ export const copy = {
   hero: {
     headlineFirst: 'Building thoughtful user experiences.',
     headlineSecond: 'Making engineering teams more effective.',
-    introduction: 'Software engineer with over 8 years of experience across consumer banking and commercial lending, specializing in React, JavaScript, modular architecture, and AI-empowered engineering workflows.',
+    introduction:
+      'Software engineer with over 8 years of experience across consumer banking and commercial lending, specializing in React, JavaScript, modular architecture, and AI-empowered engineering workflows.',
     connectOnLinkedIn: 'Connect on LinkedIn',
     downloadResume: 'Download my resume',
   },
   sections: {
     experience: { id: 'experience-title', number: '01', label: 'Career', title: 'Experience' },
     skills: { id: 'skills-title', number: '02', label: 'Expertise', title: 'Technical skills' },
-    education: { id: 'education-title', number: '03', label: 'Background', title: 'Education & honors' },
+    education: {
+      id: 'education-title',
+      number: '03',
+      label: 'Background',
+      title: 'Education & honors',
+    },
   },
   skills: [
     {
@@ -45,8 +51,8 @@ export const copy = {
         'Design Systems',
         'Responsive Design',
         'Web Accessibility (WCAG)',
-        'Legacy Modernization'
-      ]
+        'Legacy Modernization',
+      ],
     },
     {
       title: 'AI & Developer Productivity',
@@ -60,8 +66,8 @@ export const copy = {
         'Agent Skills',
         'Prompt Engineering',
         'Context Engineering',
-        'Automated Code Auditing'
-      ]
+        'Automated Code Auditing',
+      ],
     },
     {
       title: 'Development Tools & Quality',
@@ -80,8 +86,8 @@ export const copy = {
         'Unit Testing',
         'axe DevTools',
         'Code Review',
-        'Visual QA'
-      ]
+        'Visual QA',
+      ],
     },
     {
       title: 'Technical Leadership',
@@ -93,8 +99,8 @@ export const copy = {
         'Technical Documentation',
         'Cross-Functional Collaboration',
         'Agile / Scrum',
-        'Developer Enablement'
-      ]
+        'Developer Enablement',
+      ],
     },
   ],
   education: {
@@ -104,7 +110,7 @@ export const copy = {
     honors: [
       'Villanova University Presidential Scholar',
       'Upsilon Pi Epsilon Honor Society',
-      'Women in Computer Science / ACM-W — Chair'
+      'Women in Computer Science / ACM-W — Chair',
     ],
   },
 } as const;

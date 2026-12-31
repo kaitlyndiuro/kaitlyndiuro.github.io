@@ -24,15 +24,15 @@ Opting out takes effect immediately, clears Clarity's cookies and is remembered 
 
 ## Project structure
 
-| Path | Contents |
-| --- | --- |
-| `src/main.tsx` | Page layout and sections |
-| `src/copy.ts`, `src/resume.ts`, `src/testimonials.ts` | Site content, kept separate from components |
-| `src/TestimonialCarousel.tsx` | Testimonial carousel with button and swipe navigation |
-| `src/PrivacyPreferences.tsx` | Privacy dialog |
-| `src/analytics.ts` | Analytics eligibility, consent and events |
-| `analytics/worker.mjs` | Cloudflare Worker for the location check, deployed separately |
-| `public/` | Resume PDF and portrait |
+| Path                                                  | Contents                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------- |
+| `src/main.tsx`                                        | Page layout and sections                                      |
+| `src/copy.ts`, `src/resume.ts`, `src/testimonials.ts` | Site content, kept separate from components                   |
+| `src/TestimonialCarousel.tsx`                         | Testimonial carousel with button and swipe navigation         |
+| `src/PrivacyPreferences.tsx`                          | Privacy dialog                                                |
+| `src/analytics.ts`                                    | Analytics eligibility, consent and events                     |
+| `analytics/worker.mjs`                                | Cloudflare Worker for the location check, deployed separately |
+| `public/`                                             | Resume PDF and portrait                                       |
 
 ## Development
 
@@ -40,10 +40,11 @@ Requires Node.js 22.18 or later in the 22.x line.
 
 ```sh
 npm ci
-npm run dev    # local development server
-npm run lint   # ESLint, including the React hook rules
-npm test       # lint, type-check, build and run all tests
-npm run test:visual   # compare full-page screenshots at five widths
+npm run dev          # local development server
+npm run lint         # ESLint and Prettier checks
+npm run format       # apply Prettier formatting
+npm test             # lint, type-check, build and run all tests
+npm run test:visual  # compare full-page screenshots at five widths
 ```
 
 Component tests use React Testing Library and Jest. The analytics logic, Worker and build output are tested with Node's built-in test runner.

@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
     "test": "npm run lint && npm run build && jest && node --test src/analytics.test.mjs analytics/worker.test.mjs src/build-artifact.test.mjs",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "react": "^19.0.0",
@@ -29,6 +30,7 @@
     "globals": "^17.15.1",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
+    "prettier": "3.10.3",
     "typescript": "^5.7.0",
     "typescript-eslint": "^8.79.0",
     "vite": "^6.0.0"
