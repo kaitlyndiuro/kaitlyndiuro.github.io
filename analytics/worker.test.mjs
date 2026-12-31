@@ -1,13 +1,17 @@
-// Sends the Worker pretend requests and checks its answer. Only visitors in the
-// United States without a privacy signal should be allowed analytics.
+/*
+ * Sends the Worker pretend requests and checks its answer. Only visitors in the
+ * United States without a privacy signal should be allowed analytics.
+ */
 
 import { describe, expect, test } from '@jest/globals';
 import worker from './worker.mjs';
 
 const SITE = 'https://kaitlyndiuro.github.io';
 
-// Sends one request. With no options, it's a US visitor on the resume site.
-// Cloudflare adds the visitor's location to each request as "cf".
+/*
+ * Sends one request. With no options, it's a US visitor on the resume site.
+ * Cloudflare adds the visitor's location to each request as "cf".
+ */
 async function askWorker({
   cf = { country: 'US' },
   method = 'GET',

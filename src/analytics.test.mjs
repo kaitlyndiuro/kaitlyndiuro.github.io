@@ -1,5 +1,7 @@
-// Checks when Microsoft Clarity may load and what happens when a visitor opts
-// out. Nothing real is contacted, because openSite() below makes a fake site.
+/*
+ * Checks when Microsoft Clarity may load and what happens when a visitor opts
+ * out. Nothing real is contacted, because openSite() below makes a fake site.
+ */
 
 import { afterAll, beforeAll, describe, expect, jest, test } from '@jest/globals';
 
@@ -18,16 +20,18 @@ afterAll(() => {
   delete globalThis.__TEST_PROD__;
 });
 
-// Makes a fake site for one test. Jest runs these tests in Node.js, which has no
-// web page, so this replaces the browser features analytics.ts uses with simple
-// stand-ins:
-// - localStorage, navigator and location hold whatever the test asks for.
-// - document and window record the scripts and Clarity calls instead of running
-//   them.
-// - fetch returns a made-up answer instead of contacting the Worker.
-//
-// It then loads the real analytics.ts, which can't tell the difference. With no
-// options, the visitor passes every check.
+/*
+ * Makes a fake site for one test. Jest runs these tests in Node.js, which has no
+ * web page, so this replaces the browser features analytics.ts uses with simple
+ * stand-ins:
+ * - localStorage, navigator and location hold whatever the test asks for.
+ * - document and window record the scripts and Clarity calls instead of running
+ *   them.
+ * - fetch returns a made-up answer instead of contacting the Worker.
+ *
+ * It then loads the real analytics.ts, which can't tell the difference. With no
+ * options, the visitor passes every check.
+ */
 async function openSite({
   savedChoice = null,
   privacySignal = false,
