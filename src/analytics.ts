@@ -1,6 +1,16 @@
-// Decides whether Microsoft Clarity may load, and turns it off again when a
-// visitor opts out. Every check has to pass first. If anything fails or can't be
-// confirmed, analytics stay off.
+// The gatekeeper for Microsoft Clarity, which shows how people use the site.
+// Clarity loads only if every check passes. If anything fails or can't be
+// confirmed, analytics stay off and the site works normally.
+//
+// How it works, in order:
+// 1. initialize() runs when the page opens. It checks for a browser privacy
+//    signal, a saved opt-out and an unexpected URL, then asks a small Cloudflare
+//    Worker (analytics/worker.mjs) whether the visitor is in the United States.
+// 2. installClarity() adds Clarity's script to the page if everything passed.
+// 3. stopAnalytics() shuts everything down if the visitor opts out.
+//
+// The page is already usable while this happens in the background, so someone can
+// opt out partway through. That's why the checks are repeated between steps.
 
 export type AnalyticsStatus =
   'checking' | 'enabled' | 'disabled' | 'gpc' | 'unavailable' | 'region-blocked' | 'error';
@@ -19,7 +29,8 @@ let status: AnalyticsStatus = 'checking';
 // couldn't save the visitor's choice.
 let blockedInMemory = false;
 // Turning analytics off changes this number, so a location check that's still
-// running can tell it's out of date and ignore its result.
+// running can tell it's out of date and ignore its result. An on/off flag isn't
+// enough, because the visitor could opt out and back in before the check ends.
 let generation = 0;
 let controller: AbortController | undefined;
 // The check in progress or already finished, so calling it twice runs it once.
@@ -109,7 +120,8 @@ function clearFirstPartyClarityCookies() {
   }
 }
 
-// Turns analytics off. persist is true when the visitor opted out here, so the
+// Step 3: turns analytics off, clears the cookies and reloads the page if Clarity
+// was already added. persist is true when the visitor opted out here, so the
 // choice needs saving. It's false for any other reason, such as an opt-out in
 // another tab.
 function stopAnalytics(persist: boolean) {
@@ -139,6 +151,7 @@ function stopAnalytics(persist: boolean) {
   }
 }
 
+// Step 2: adds Clarity's script to the page.
 function installClarity() {
   if (scriptInserted || isBlocked()) return;
   scriptInserted = true;
@@ -166,6 +179,8 @@ function installClarity() {
   document.head.appendChild(script);
 }
 
+// Step 1: runs the checks, from quickest to slowest. Each one that fails sets a
+// status, which the privacy dialog uses to explain why analytics are off.
 async function initialize() {
   // Only run on the live site, never in local development.
   if (import.meta.env?.PROD !== true || location.origin !== PRODUCTION_ORIGIN) {
@@ -189,9 +204,11 @@ async function initialize() {
   const currentGeneration = generation;
   const requestController = new AbortController();
   controller = requestController;
-  // Give up on the location check after three seconds.
+  // Give up after three seconds. If the Worker is slow or down, analytics stay off.
   const timeout = window.setTimeout(() => requestController.abort(), 3000);
   try {
+    // GitHub Pages can't tell where a visitor is, so ask the Worker. It answers
+    // only yes or no, so the location never reaches this page.
     const response = await fetch(WORKER_URL, {
       method: 'GET',
       // Send no cookies or referrer, and always ask for a fresh answer.
