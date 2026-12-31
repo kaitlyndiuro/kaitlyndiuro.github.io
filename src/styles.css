@@ -643,10 +643,6 @@ li::marker {
 .privacy-copy > * + * {
   margin-top: 13px;
 }
-.privacy-copy h3 {
-  font: inherit;
-  font-weight: 700;
-}
 .privacy-copy ul {
   padding-left: 22px;
 }
