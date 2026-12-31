@@ -1,13 +1,8 @@
 export type AnalyticsStatus =
-  | 'checking'
-  | 'enabled'
-  | 'disabled'
-  | 'gpc'
-  | 'unavailable'
-  | 'region-blocked'
-  | 'error';
+  'checking' | 'enabled' | 'disabled' | 'gpc' | 'unavailable' | 'region-blocked' | 'error';
 
-type AnalyticsEvent = 'resume_download' | 'resume_view' | 'linkedin_click' | 'email_click' | 'testimonial_link_click';
+type AnalyticsEvent =
+  'resume_download' | 'resume_view' | 'linkedin_click' | 'email_click' | 'testimonial_link_click';
 
 const PREFERENCE_KEY = 'analytics-preference';
 const WORKER_URL = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
@@ -28,8 +23,12 @@ let pageReloadedForOptOut = false;
 const statusListeners = new Set<(value: AnalyticsStatus) => void>();
 
 declare global {
-  interface Navigator { globalPrivacyControl?: boolean }
-  interface Window { clarity?: (...args: unknown[]) => void }
+  interface Navigator {
+    globalPrivacyControl?: boolean;
+  }
+  interface Window {
+    clarity?: (...args: unknown[]) => void;
+  }
 }
 
 function publish(next: AnalyticsStatus) {
@@ -45,10 +44,14 @@ function blockedStatus(): AnalyticsStatus {
 export function subscribeAnalyticsStatus(listener: (value: AnalyticsStatus) => void) {
   statusListeners.add(listener);
   listener(status);
-  return () => { statusListeners.delete(listener); };
+  return () => {
+    statusListeners.delete(listener);
+  };
 }
 
-export function getAnalyticsStatus() { return status; }
+export function getAnalyticsStatus() {
+  return status;
+}
 
 function getPreference(): 'enabled' | 'disabled' | 'unknown' | 'unavailable' {
   try {
@@ -62,11 +65,20 @@ function getPreference(): 'enabled' | 'disabled' | 'unknown' | 'unavailable' {
 }
 
 function isSafeUrl() {
-  return location.origin === PRODUCTION_ORIGIN && location.search.length === 0 && SECTION_HASHES.has(location.hash);
+  return (
+    location.origin === PRODUCTION_ORIGIN &&
+    location.search.length === 0 &&
+    SECTION_HASHES.has(location.hash)
+  );
 }
 
 function isBlocked() {
-  return blockedInMemory || navigator.globalPrivacyControl === true || getPreference() !== 'enabled' || !isSafeUrl();
+  return (
+    blockedInMemory ||
+    navigator.globalPrivacyControl === true ||
+    getPreference() !== 'enabled' ||
+    !isSafeUrl()
+  );
 }
 
 function callClarity(...args: unknown[]) {
@@ -111,7 +123,9 @@ function installClarity() {
   if (scriptInserted || isBlocked()) return;
   scriptInserted = true;
   const queue: unknown[][] = [];
-  const clarity = (...args: unknown[]) => { queue.push(args); };
+  const clarity = (...args: unknown[]) => {
+    queue.push(args);
+  };
   Object.assign(clarity, { q: queue });
   window.clarity = clarity;
   const script = document.createElement('script');
@@ -124,7 +138,11 @@ function installClarity() {
       clearFirstPartyClarityCookies();
       publish('disabled');
       if (pageReloadedForOptOut) return;
-      if (getPreference() === 'disabled' || navigator.globalPrivacyControl === true || blockedInMemory) {
+      if (
+        getPreference() === 'disabled' ||
+        navigator.globalPrivacyControl === true ||
+        blockedInMemory
+      ) {
         pageReloadedForOptOut = true;
         location.reload();
       }
@@ -146,9 +164,18 @@ async function initialize() {
     return;
   }
   const preference = getPreference();
-  if (preference === 'disabled') { publish('disabled'); return; }
-  if (preference === 'unavailable' || preference === 'unknown') { publish('unavailable'); return; }
-  if (!isSafeUrl()) { publish('unavailable'); return; }
+  if (preference === 'disabled') {
+    publish('disabled');
+    return;
+  }
+  if (preference === 'unavailable' || preference === 'unknown') {
+    publish('unavailable');
+    return;
+  }
+  if (!isSafeUrl()) {
+    publish('unavailable');
+    return;
+  }
 
   const currentGeneration = generation;
   const requestController = new AbortController();
@@ -156,23 +183,38 @@ async function initialize() {
   const timeout = window.setTimeout(() => requestController.abort(), 3000);
   try {
     const response = await fetch(WORKER_URL, {
-      method: 'GET', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
+      method: 'GET',
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
       signal: requestController.signal,
     });
     if (currentGeneration !== generation || isBlocked()) {
       publish(blockedStatus());
       return;
     }
-    if (!response.ok) { publish('error'); return; }
+    if (!response.ok) {
+      publish('error');
+      return;
+    }
     const result: unknown = await response.json();
     if (currentGeneration !== generation || isBlocked()) {
       publish(blockedStatus());
       return;
     }
-    const allowed = typeof result === 'object' && result !== null && 'analyticsAllowed' in result
-      && (result as { analyticsAllowed: unknown }).analyticsAllowed === true;
-    if (!allowed) { publish('region-blocked'); return; }
-    if (currentGeneration !== generation || isBlocked()) { publish(blockedStatus()); return; }
+    const allowed =
+      typeof result === 'object' &&
+      result !== null &&
+      'analyticsAllowed' in result &&
+      (result as { analyticsAllowed: unknown }).analyticsAllowed === true;
+    if (!allowed) {
+      publish('region-blocked');
+      return;
+    }
+    if (currentGeneration !== generation || isBlocked()) {
+      publish(blockedStatus());
+      return;
+    }
     installClarity();
   } catch {
     if (currentGeneration === generation) publish('error');
@@ -230,7 +272,9 @@ export function retryPreferenceOptOut() {
   publish('unavailable');
 }
 
-export function hasPreferencePersistenceFailed() { return persistenceFailed; }
+export function hasPreferencePersistenceFailed() {
+  return persistenceFailed;
+}
 
 export function handleAnalyticsStorage(event: StorageEvent) {
   if (event.key === PREFERENCE_KEY && event.newValue === 'disabled') stopAnalytics(false);
