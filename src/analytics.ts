@@ -20,6 +20,7 @@ export type AnalyticsStatus =
 type AnalyticsEvent = 'resume_download' | 'linkedin_click' | 'testimonial_link_click';
 
 const PREFERENCE_KEY = 'analytics-preference';
+const REOPEN_DIALOG_KEY = 'reopen-privacy-dialog';
 const WORKER_URL = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
 const PRODUCTION_ORIGIN = 'https://kaitlyndiuro.github.io';
 const CLARITY_PROJECT_ID = 'znv5t31x2w';
@@ -165,6 +166,7 @@ function stopAnalytics(persist: boolean) {
    */
   if (scriptInserted && failsLocalChecks() && !pageReloadedForOptOut) {
     pageReloadedForOptOut = true;
+    if (persist) requestDialogReopen();
     location.reload();
   }
 }
@@ -282,6 +284,30 @@ export function initializeAnalytics() {
 export function trackAnalyticsEvent(event: AnalyticsEvent) {
   if (!clarityReady || isBlocked()) return;
   callClarity('event', event);
+}
+
+/*
+ * The reload after opting out closes the privacy dialog. This leaves a note for
+ * the new page to open it again, so the visitor can see their choice was saved.
+ * The note lasts only for this tab.
+ */
+function requestDialogReopen() {
+  try {
+    sessionStorage.setItem(REOPEN_DIALOG_KEY, 'true');
+  } catch {
+    // The dialog just stays closed.
+  }
+}
+
+// Reads the note and removes it, so the dialog reopens only once.
+export function takeDialogReopenRequest() {
+  try {
+    const requested = sessionStorage.getItem(REOPEN_DIALOG_KEY) === 'true';
+    sessionStorage.removeItem(REOPEN_DIALOG_KEY);
+    return requested;
+  } catch {
+    return false;
+  }
 }
 
 export function disablePreferenceFromDialog() {
