@@ -77,6 +77,11 @@ export function PrivacyPreferences() {
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => subscribeAnalyticsStatus(setStatus), []);
+
+  /*
+   * showModal() is built into the browser. It keeps keyboard focus inside the dialog
+   * and closes it on Escape, so no dialog library is needed.
+   */
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -86,6 +91,7 @@ export function PrivacyPreferences() {
     } else if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  // However the dialog is closed, return focus to the button that opens it.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;

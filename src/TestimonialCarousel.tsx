@@ -28,13 +28,28 @@ function Arrow({ direction }: { direction: 'left' | 'right' | 'external' }) {
   );
 }
 
+/*
+ * Shows one testimonial at a time, with arrow buttons and swiping to move between
+ * them. All the slides stay on the page, stacked on top of each other, and only the
+ * active one is visible.
+ */
 export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
   const [index, setIndex] = useState(0);
   const headingId = useId();
   const slidesRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const count = testimonials.length;
+  // Stays valid even if the list of testimonials gets shorter.
   const active = count ? index % count : 0;
+  /*
+   * Hidden slides don't affect the container's height, so measure every slide and pass
+   * the heights to styles.css. Phones use the active slide's height, so there's no empty
+   * space. Wider screens use the tallest one, so the arrows stay in the same place.
+   *
+   * ResizeObserver runs whenever a slide changes size, such as when the window is
+   * resized or the fonts finish loading. useLayoutEffect sets this up before the page
+   * is drawn, so the height doesn't visibly jump.
+   */
   useLayoutEffect(() => {
     const slides = slidesRef.current;
     if (!slides) return;
@@ -50,15 +65,27 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
 
   if (!count) return null;
 
+  /*
+   * Adding count before taking the remainder lets "previous" on the first
+   * testimonial wrap around to the last one.
+   */
   const move = (delta: number) => setIndex((current) => (current + delta + count) % count);
   const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     if (!touch.current) return;
     const dx = event.changedTouches[0].clientX - touch.current.x;
     const dy = event.changedTouches[0].clientY - touch.current.y;
     touch.current = null;
+    /*
+     * Counts as a swipe only if the finger moved more than 55px and mostly sideways.
+     * Otherwise the visitor is probably scrolling the page.
+     */
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
   };
 
+  /*
+   * The controls appear twice because they sit beside the heading on phones and below
+   * the quote on wider screens. styles.css shows one set at a time.
+   */
   return (
     <section
       className="testimonial-carousel"
@@ -125,6 +152,7 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
                     href={item.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    // Keyboard users should skip links on hidden slides.
                     tabIndex={itemIndex === active ? undefined : -1}
                     onClick={() => trackAnalyticsEvent('testimonial_link_click')}
                   >
