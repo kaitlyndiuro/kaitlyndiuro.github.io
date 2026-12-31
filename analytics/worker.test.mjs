@@ -1,5 +1,5 @@
 // Sends the Worker pretend requests and checks its answer. Only visitors in the
-// United States without a privacy signal should get a yes.
+// United States without a privacy signal should be allowed analytics.
 
 import { describe, expect, test } from '@jest/globals';
 import worker from './worker.mjs';
@@ -30,53 +30,53 @@ async function askWorker({
   };
 }
 
-const YES = { analyticsAllowed: true };
-const NO = { analyticsAllowed: false };
+const ALLOWED = { analyticsAllowed: true };
+const BLOCKED = { analyticsAllowed: false };
 
-describe('says yes', () => {
+describe('the Worker allows analytics', () => {
   test.each(['AL', 'NY', 'DC', 'PR', 'GU', 'VI', 'AS', 'MP', 'XX', undefined])(
-    'to a US visitor in region %s',
+    'for a US visitor in region %s',
     async (regionCode) => {
       const { status, answer } = await askWorker({ cf: { country: 'US', regionCode } });
       expect(status).toBe(200);
-      expect(answer).toEqual(YES);
+      expect(answer).toEqual(ALLOWED);
     },
   );
 });
 
-describe('says no', () => {
-  test.each(['GB', 'DE', 'CA', 'XX', undefined])('to a visitor in country %s', async (country) => {
+describe('the Worker blocks analytics', () => {
+  test.each(['GB', 'DE', 'CA', 'XX', undefined])('for a visitor in country %s', async (country) => {
     const { status, answer } = await askWorker({ cf: { country, regionCode: 'NY' } });
     expect(status).toBe(200);
-    expect(answer).toEqual(NO);
+    expect(answer).toEqual(BLOCKED);
   });
 
   test('when the location is missing', async () => {
     const { status, answer } = await askWorker({ cf: null });
     expect(status).toBe(200);
-    expect(answer).toEqual(NO);
+    expect(answer).toEqual(BLOCKED);
   });
 
   test('when the browser sends a privacy signal', async () => {
     const { status, answer } = await askWorker({ privacySignal: true });
     expect(status).toBe(200);
-    expect(answer).toEqual(NO);
+    expect(answer).toEqual(BLOCKED);
   });
 
   test.each([
     ['another site', 'https://wrong.example'],
     ['an unknown site', null],
-  ])('to a request from %s', async (_name, site) => {
+  ])('for a request from %s', async (_name, site) => {
     const { status, answer, allowedSite } = await askWorker({ site });
     expect(status).toBe(403);
-    expect(answer).toEqual(NO);
+    expect(answer).toEqual(BLOCKED);
     expect(allowedSite).toBeNull();
   });
 
-  test('to anything other than a GET request', async () => {
+  test('for anything other than a GET request', async () => {
     const { status, answer } = await askWorker({ method: 'POST' });
     expect(status).toBe(405);
-    expect(answer).toEqual(NO);
+    expect(answer).toEqual(BLOCKED);
   });
 });
 
