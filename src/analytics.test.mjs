@@ -1,10 +1,15 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import ts from 'typescript';
+import { afterAll, beforeAll, describe, expect, jest, test } from '@jest/globals';
 
 const ORIGIN = 'https://kaitlyndiuro.github.io';
 const WORKER = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
+
+// Run as the production build; see jest-transform.cjs.
+beforeAll(() => {
+  globalThis.__TEST_PROD__ = true;
+});
+afterAll(() => {
+  delete globalThis.__TEST_PROD__;
+});
 
 async function setup({
   preference = null,
@@ -65,14 +70,9 @@ async function setup({
     if (fetchError) throw new Error('network failure');
     return workerResponse ?? { ok: true, json: async () => ({ analyticsAllowed: true }) };
   };
-  const source = await readFile(new URL('./analytics.ts', import.meta.url), 'utf8');
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-  });
-  const code = outputText.replace('import.meta.env?.PROD', 'true');
-  const module = await import(
-    `data:text/javascript;base64,${Buffer.from(code).toString('base64')}#${Math.random()}`
-  );
+  // The analytics module keeps page-level state, so each test loads a fresh copy.
+  jest.resetModules();
+  const module = await import('./analytics');
   return {
     module,
     calls,
@@ -89,26 +89,25 @@ async function setup({
 test('eligible default production visit loads the standard Clarity script after Worker approval', async () => {
   const ctx = await setup();
   await ctx.module.initializeAnalytics();
-  assert.equal(ctx.scripts.length, 1);
-  assert.equal(ctx.scripts[0].src, 'https://www.clarity.ms/tag/znv5t31x2w');
-  assert.equal(ctx.scripts[0].async, true);
+  expect(ctx.scripts.length).toBe(1);
+  expect(ctx.scripts[0].src).toBe('https://www.clarity.ms/tag/znv5t31x2w');
+  expect(ctx.scripts[0].async).toBe(true);
   const fetch = ctx.calls.find((call) => call[0] === 'fetch');
-  assert.equal(fetch[1], WORKER);
-  assert.equal(fetch[2].credentials, 'omit');
-  assert.equal(fetch[2].method, 'GET');
-  assert.equal(
+  expect(fetch[1]).toBe(WORKER);
+  expect(fetch[2].credentials).toBe('omit');
+  expect(fetch[2].method).toBe('GET');
+  expect(
     ctx.calls.some(
       (call) => call[0] === 'consentv2' || (call[0] === 'consent' && call[1] === true),
     ),
-    false,
-  );
+  ).toBe(false);
   ctx.scripts[0].onload();
   ctx.module.trackAnalyticsEvent('linkedin_click');
-  assert.deepEqual(globalThis.window.clarity.q.at(-1), ['event', 'linkedin_click']);
+  expect(globalThis.window.clarity.q.at(-1)).toEqual(['event', 'linkedin_click']);
 });
 
-test('GPC, opt-out, unsafe URL, denial, malformed response, and Worker errors never load Clarity', async (t) => {
-  for (const [name, options] of [
+describe('GPC, opt-out, unsafe URL, denial, malformed response, and Worker errors never load Clarity', () => {
+  test.each([
     ['GPC', { gpc: true }],
     ['stored opt-out', { preference: 'disabled' }],
     ['query string', { search: '?token=private' }],
@@ -126,24 +125,16 @@ test('GPC, opt-out, unsafe URL, denial, malformed response, and Worker errors ne
       { workerResponse: { ok: false, json: async () => ({ analyticsAllowed: true }) } },
     ],
     ['network failure', { fetchError: true }],
-  ]) {
-    await t.test(name, async () => {
-      const ctx = await setup(options);
-      await ctx.module.initializeAnalytics();
-      assert.equal(ctx.scripts.length, 0);
-      ctx.module.trackAnalyticsEvent('linkedin_click');
-      assert.equal(
-        ctx.calls.some((call) => call[0] === 'event'),
-        false,
-      );
-      if (options.gpc || options.preference || options.search || options.hash) {
-        assert.equal(
-          ctx.calls.some((call) => call[0] === 'fetch'),
-          false,
-        );
-      }
-    });
-  }
+  ])('%s', async (_name, options) => {
+    const ctx = await setup(options);
+    await ctx.module.initializeAnalytics();
+    expect(ctx.scripts.length).toBe(0);
+    ctx.module.trackAnalyticsEvent('linkedin_click');
+    expect(ctx.calls.some((call) => call[0] === 'event')).toBe(false);
+    if (options.gpc || options.preference || options.search || options.hash) {
+      expect(ctx.calls.some((call) => call[0] === 'fetch')).toBe(false);
+    }
+  });
 });
 
 test('opting out after script insertion revokes, clears cookies, persists disabled, and reloads', async () => {
@@ -151,26 +142,20 @@ test('opting out after script insertion revokes, clears cookies, persists disabl
   await ctx.module.initializeAnalytics();
   ctx.scripts[0].onload();
   ctx.module.updateAnalyticsPreference(false);
-  assert.equal(ctx.values.get('analytics-preference'), 'disabled');
-  assert.equal(ctx.reloads, 1);
-  assert.ok(
+  expect(ctx.values.get('analytics-preference')).toBe('disabled');
+  expect(ctx.reloads).toBe(1);
+  expect(
     globalThis.window.clarity.q.some(
       (call) =>
         call[0] === 'consentv2' &&
         call[1].analytics_Storage === 'DENIED' &&
         call[1].ad_Storage === 'DENIED',
     ),
-  );
-  assert.equal(
-    globalThis.window.clarity.q.some((call) => call[0] === 'consent'),
-    false,
-  );
-  assert.match(globalThis.document.cookie, /_clsk=.*domain=kaitlyndiuro\.github\.io/);
+  ).toBe(true);
+  expect(globalThis.window.clarity.q.some((call) => call[0] === 'consent')).toBe(false);
+  expect(globalThis.document.cookie).toMatch(/_clsk=.*domain=kaitlyndiuro\.github\.io/);
   ctx.module.trackAnalyticsEvent('linkedin_click');
-  assert.equal(
-    ctx.calls.some((call) => call[0] === 'event'),
-    false,
-  );
+  expect(ctx.calls.some((call) => call[0] === 'event')).toBe(false);
 });
 
 test('duplicate initialization is single-flight and an opt-out cancels a late Worker approval', async () => {
@@ -184,13 +169,13 @@ test('duplicate initialization is single-flight and an opt-out cancels a late Wo
   };
   const first = ctx.module.initializeAnalytics();
   const second = ctx.module.initializeAnalytics();
-  assert.equal(first, second);
-  assert.equal(ctx.calls.filter((call) => call[0] === 'fetch').length, 1);
+  expect(first).toBe(second);
+  expect(ctx.calls.filter((call) => call[0] === 'fetch').length).toBe(1);
   ctx.module.updateAnalyticsPreference(false);
   resolveWorker({ ok: true, json: async () => ({ analyticsAllowed: true }) });
   await first;
-  assert.equal(ctx.scripts.length, 0);
-  assert.equal(ctx.values.get('analytics-preference'), 'disabled');
+  expect(ctx.scripts.length).toBe(0);
+  expect(ctx.values.get('analytics-preference')).toBe('disabled');
 });
 
 test('storage failure keeps analytics blocked in this page without a reload loop', async () => {
@@ -198,32 +183,29 @@ test('storage failure keeps analytics blocked in this page without a reload loop
   await ctx.module.initializeAnalytics();
   ctx.scripts[0].onload();
   ctx.module.updateAnalyticsPreference(false);
-  assert.equal(ctx.reloads, 0);
-  assert.equal(ctx.module.getAnalyticsStatus(), 'unavailable');
-  assert.ok(
+  expect(ctx.reloads).toBe(0);
+  expect(ctx.module.getAnalyticsStatus()).toBe('unavailable');
+  expect(
     globalThis.window.clarity.q.some(
       (call) =>
         call[0] === 'consentv2' &&
         call[1].analytics_Storage === 'DENIED' &&
         call[1].ad_Storage === 'DENIED',
     ),
-  );
+  ).toBe(true);
   ctx.module.trackAnalyticsEvent('linkedin_click');
-  assert.equal(
-    globalThis.window.clarity.q.some((call) => call[0] === 'event'),
-    false,
-  );
+  expect(globalThis.window.clarity.q.some((call) => call[0] === 'event')).toBe(false);
 });
 
 test('opting back in reruns geographic eligibility after a stored opt-out', async () => {
   const ctx = await setup({ preference: 'disabled' });
   await ctx.module.initializeAnalytics();
-  assert.equal(ctx.scripts.length, 0);
+  expect(ctx.scripts.length).toBe(0);
   ctx.module.enablePreferenceFromDialog();
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(ctx.values.get('analytics-preference'), 'enabled');
-  assert.equal(ctx.calls.filter((call) => call[0] === 'fetch').length, 1);
-  assert.equal(ctx.scripts.length, 1);
+  expect(ctx.values.get('analytics-preference')).toBe('enabled');
+  expect(ctx.calls.filter((call) => call[0] === 'fetch').length).toBe(1);
+  expect(ctx.scripts.length).toBe(1);
 });
 
 test('in-page section navigation keeps analytics active without a reload', async () => {
@@ -233,10 +215,10 @@ test('in-page section navigation keeps analytics active without a reload', async
     ctx.scripts[0].onload();
     ctx.location.hash = hash;
     ctx.module.recheckAnalytics();
-    assert.equal(ctx.reloads, 0);
-    assert.equal(ctx.module.getAnalyticsStatus(), 'enabled');
+    expect(ctx.reloads).toBe(0);
+    expect(ctx.module.getAnalyticsStatus()).toBe('enabled');
     ctx.module.trackAnalyticsEvent('resume_download');
-    assert.deepEqual(globalThis.window.clarity.q.at(-1), ['event', 'resume_download']);
+    expect(globalThis.window.clarity.q.at(-1)).toEqual(['event', 'resume_download']);
   }
 });
 
@@ -246,6 +228,6 @@ test('an unrecognized fragment stops analytics on recheck', async () => {
   ctx.scripts[0].onload();
   ctx.location.hash = '#private';
   ctx.module.recheckAnalytics();
-  assert.equal(ctx.module.getAnalyticsStatus(), 'disabled');
-  assert.equal(ctx.reloads, 1);
+  expect(ctx.module.getAnalyticsStatus()).toBe('disabled');
+  expect(ctx.reloads).toBe(1);
 });

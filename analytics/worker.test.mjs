@@ -1,7 +1,8 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from '@jest/globals';
 import worker from './worker.mjs';
+
 const origin = 'https://kaitlyndiuro.github.io';
+
 async function check(
   cf,
   { method = 'GET', site = origin, gpc, status = 200, allowed = false } = {},
@@ -9,18 +10,22 @@ async function check(
   const headers = {};
   if (site !== null) headers.Origin = site;
   if (gpc) headers['Sec-GPC'] = gpc;
-  const req = new Request('https://example.workers.dev', { method, headers });
-  if (cf !== undefined) Object.defineProperty(req, 'cf', { value: cf });
-  const res = await worker.fetch(req);
-  assert.equal(res.status, status);
-  assert.deepEqual(await res.json(), { analyticsAllowed: allowed });
-  assert.match(res.headers.get('Cache-Control'), /no-store/);
-  assert.equal(res.headers.get('Access-Control-Allow-Origin'), site === origin ? origin : null);
+  const request = new Request('https://example.workers.dev', { method, headers });
+  if (cf !== undefined) Object.defineProperty(request, 'cf', { value: cf });
+
+  const response = await worker.fetch(request);
+  expect(response.status).toBe(status);
+  expect(await response.json()).toEqual({ analyticsAllowed: allowed });
+  expect(response.headers.get('Cache-Control')).toMatch(/no-store/);
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBe(site === origin ? origin : null);
 }
-for (const regionCode of ['AL', 'NY', 'DC', 'PR', 'GU', 'VI', 'AS', 'MP', 'XX', undefined])
-  test('US region ' + regionCode, () => check({ country: 'US', regionCode }, { allowed: true }));
-for (const country of ['GB', 'DE', 'CA', 'XX', undefined])
-  test('country ' + country, () => check({ country, regionCode: 'NY' }));
+
+for (const regionCode of ['AL', 'NY', 'DC', 'PR', 'GU', 'VI', 'AS', 'MP', 'XX', undefined]) {
+  test(`US region ${regionCode}`, () => check({ country: 'US', regionCode }, { allowed: true }));
+}
+for (const country of ['GB', 'DE', 'CA', 'XX', undefined]) {
+  test(`country ${country}`, () => check({ country, regionCode: 'NY' }));
+}
 test('missing geo', () => check(undefined));
 test('GPC', () => check({ country: 'US', regionCode: 'NY' }, { gpc: '1' }));
 test('wrong origin', () =>
