@@ -2,7 +2,6 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { copy } from './copy';
 import { roles } from './resume';
-import { testimonials } from './testimonials';
 import { TestimonialCarousel } from './TestimonialCarousel';
 import { PrivacyPreferences } from './PrivacyPreferences';
 import { AnimatedHeadline } from './AnimatedHeadline';
@@ -122,10 +121,10 @@ function Experience() {
               <span className="date">{role.dates}</span>
               <h3>{role.title}</h3>
               <p className="company">{role.company}</p>
-              {role.title === 'Engineer III, Consumer Banking' && (
+              {role.testimonials && (
                 <TestimonialCarousel
-                  roleLabel="Consumer Banking"
-                  testimonials={testimonials.consumerBanking}
+                  roleLabel={role.testimonials.roleLabel}
+                  testimonials={role.testimonials.items}
                 />
               )}
             </div>

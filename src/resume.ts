@@ -1,8 +1,20 @@
-export const roles = [
+import { testimonials } from './testimonials';
+import type { Testimonial } from './testimonials';
+
+type Role = {
+  title: string;
+  dates: string;
+  company: string;
+  bullets: string[];
+  testimonials?: { roleLabel: string; items: Testimonial[] };
+};
+
+export const roles: Role[] = [
   {
     title: 'Engineer III, Consumer Banking',
     dates: '2021 – 2026',
     company: 'American Express — Remote',
+    testimonials: { roleLabel: 'Consumer Banking', items: testimonials.consumerBanking },
     bullets: [
       'Drove adoption of agentic workflows using GitHub Copilot, developing reusable agent skills for requirements analysis, Figma-to-UI validation, API contract verification, browser-based testing with visual and network evidence, pre-PR code audits, and deployment monitoring. Facilitated knowledge sharing and enhanced developer productivity through a living Confluence hub.',
       'Created a self-documenting context engineering framework for AI agents to retain and apply feature context, team conventions, technical decisions, and review feedback across sessions. Leveraged generative AI to produce living technical documentation for developers and product partners, spanning AI workflow guides, visual QA analyses, and architecture and API design.',
