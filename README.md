@@ -20,7 +20,7 @@ Before loading Clarity, the site checks that:
 3. The URL has no query string or unrecognized fragment, since those could contain unexpected data.
 4. A small Cloudflare Worker confirms that the visitor is in the United States. It returns only a yes or no.
 
-Opting out takes effect immediately and is remembered on that browser. If Clarity has already loaded on the page, the cookies it set on this site are cleared too.
+Opting out takes effect immediately, clears the cookies Clarity set on this site and is remembered on that browser.
 
 ## Project structure
 

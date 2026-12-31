@@ -1,19 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  disablePreferenceFromDialog,
   enablePreferenceFromDialog,
   getAnalyticsStatus,
   hasPreferencePersistenceFailed,
-  retryPreferenceOptOut,
   subscribeAnalyticsStatus,
-  updateAnalyticsPreference,
 } from './analytics';
 
 const privacyCopy = (
   <>
-    <h3>
-      This website uses Microsoft Clarity to understand how visitors interact with the site and
-      identify opportunities to improve the browsing experience.
-    </h3>
+    <p>
+      <strong>
+        This website uses Microsoft Clarity to understand how visitors interact with the site and
+        identify opportunities to improve the browsing experience.
+      </strong>
+    </p>
     <p>
       Analytics may include page views, approximate geographic location, referral sources, device
       and browser information, clicks, scrolling activity, cookies, heatmaps, and session
@@ -146,7 +147,7 @@ export function PrivacyPreferences() {
                 onChange={(event) =>
                   event.currentTarget.checked
                     ? enablePreferenceFromDialog()
-                    : updateAnalyticsPreference(false)
+                    : disablePreferenceFromDialog()
                 }
               />
             </label>
@@ -154,14 +155,9 @@ export function PrivacyPreferences() {
               <button
                 className="preference-disable"
                 type="button"
-                onClick={() => updateAnalyticsPreference(false)}
+                onClick={disablePreferenceFromDialog}
               >
                 Turn analytics off
-              </button>
-            )}
-            {hasPreferencePersistenceFailed() && (
-              <button className="preference-disable" type="button" onClick={retryPreferenceOptOut}>
-                Keep analytics off on this page
               </button>
             )}
           </section>

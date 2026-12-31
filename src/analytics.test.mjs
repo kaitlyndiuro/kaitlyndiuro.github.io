@@ -141,7 +141,7 @@ test('opting out after script insertion revokes, clears cookies, persists disabl
   const ctx = await setup();
   await ctx.module.initializeAnalytics();
   ctx.scripts[0].onload();
-  ctx.module.updateAnalyticsPreference(false);
+  ctx.module.disablePreferenceFromDialog();
   expect(ctx.values.get('analytics-preference')).toBe('disabled');
   expect(ctx.reloads).toBe(1);
   expect(
@@ -158,6 +158,15 @@ test('opting out after script insertion revokes, clears cookies, persists disabl
   expect(ctx.calls.some((call) => call[0] === 'event')).toBe(false);
 });
 
+test('opting out before Clarity loads still clears its cookies', async () => {
+  const ctx = await setup();
+  const initialization = ctx.module.initializeAnalytics();
+  ctx.module.disablePreferenceFromDialog();
+  await initialization;
+  expect(ctx.scripts.length).toBe(0);
+  expect(globalThis.document.cookie).toMatch(/_clsk=.*domain=kaitlyndiuro\.github\.io/);
+});
+
 test('duplicate initialization is single-flight and an opt-out cancels a late Worker approval', async () => {
   const ctx = await setup();
   let resolveWorker;
@@ -171,7 +180,7 @@ test('duplicate initialization is single-flight and an opt-out cancels a late Wo
   const second = ctx.module.initializeAnalytics();
   expect(first).toBe(second);
   expect(ctx.calls.filter((call) => call[0] === 'fetch').length).toBe(1);
-  ctx.module.updateAnalyticsPreference(false);
+  ctx.module.disablePreferenceFromDialog();
   resolveWorker({ ok: true, json: async () => ({ analyticsAllowed: true }) });
   await first;
   expect(ctx.scripts.length).toBe(0);
@@ -182,7 +191,7 @@ test('storage failure keeps analytics blocked in this page without a reload loop
   const ctx = await setup({ storageFails: true });
   await ctx.module.initializeAnalytics();
   ctx.scripts[0].onload();
-  ctx.module.updateAnalyticsPreference(false);
+  ctx.module.disablePreferenceFromDialog();
   expect(ctx.reloads).toBe(0);
   expect(ctx.module.getAnalyticsStatus()).toBe('unavailable');
   expect(
