@@ -982,6 +982,9 @@ li::marker {
   .role-details li + li {
     margin-top: 5px;
   }
+  .testimonial-slides {
+    height: auto;
+  }
   .skill-card,
   .education-card {
     break-inside: avoid;
