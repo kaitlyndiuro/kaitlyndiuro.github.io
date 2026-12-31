@@ -74,6 +74,8 @@ export function PrivacyPreferences() {
   const [open, setOpen] = useState(takeDialogReopenRequest);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const copyRef = useRef<HTMLDivElement>(null);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
 
   useEffect(() => subscribeAnalyticsStatus(setStatus), []);
 
@@ -103,6 +105,20 @@ export function PrivacyPreferences() {
     };
     dialog.addEventListener('close', restore);
     return () => dialog.removeEventListener('close', restore);
+  }, []);
+
+  // Show the scroll hint only while some of the privacy text is still hidden below.
+  const updateScrollHint = () => {
+    const copy = copyRef.current;
+    if (copy) setHasMoreBelow(copy.scrollHeight - copy.scrollTop - copy.clientHeight > 1);
+  };
+
+  // Check again when the text area changes size, such as when the dialog opens.
+  useEffect(() => {
+    if (!copyRef.current) return;
+    const observer = new ResizeObserver(updateScrollHint);
+    observer.observe(copyRef.current);
+    return () => observer.disconnect();
   }, []);
 
   const preferenceDisabled =
@@ -137,17 +153,26 @@ export function PrivacyPreferences() {
               ×
             </button>
           </div>
-          <div className="privacy-copy">{privacyCopy}</div>
+          <div className="privacy-copy-area">
+            <div ref={copyRef} className="privacy-copy" onScroll={updateScrollHint}>
+              {privacyCopy}
+            </div>
+            {hasMoreBelow && (
+              <span className="privacy-scroll-hint" aria-hidden="true">
+                Scroll for more ↓
+              </span>
+            )}
+          </div>
           <section className="analytics-preference" aria-labelledby="analytics-preference-title">
             <h3 id="analytics-preference-title">Website analytics</h3>
-            <p>{statusMessage(status)}</p>
+            <p>This preference applies to this browser and device.</p>
+            <p className="preference-status">{statusMessage(status)}</p>
             {hasPreferencePersistenceFailed() && (
               <p role="alert">
                 Your browser could not save this preference. Analytics remain off for this page
                 only.
               </p>
             )}
-            <p className="preference-scope">This preference applies to this browser and device.</p>
             <label className="preference-control">
               <span>Allow optional analytics</span>
               <input

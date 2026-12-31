@@ -79,6 +79,22 @@ describe('PrivacyPreferences', () => {
     });
   });
 
+  test('shows the scroll hint only until the end of the text', async () => {
+    fireEvent.click(await renderPreferences());
+    const copy = document.querySelector('.privacy-copy')!;
+    // jsdom has no layout, so give the text area a size: 300px of text in a 100px space.
+    Object.defineProperties(copy, {
+      scrollHeight: { value: 300 },
+      clientHeight: { value: 100 },
+    });
+
+    fireEvent.scroll(copy, { target: { scrollTop: 50 } });
+    expect(screen.getByText(/^Scroll for more/)).toBeTruthy();
+
+    fireEvent.scroll(copy, { target: { scrollTop: 200 } });
+    expect(screen.queryByText(/^Scroll for more/)).toBeNull();
+  });
+
   test('explains when the choice cannot be saved', async () => {
     const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('storage unavailable');
