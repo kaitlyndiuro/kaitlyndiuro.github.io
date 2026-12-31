@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const INITIAL_PHRASE_INTERVAL_MS = 2000;
+export const INITIAL_PHRASE_INTERVAL_MS = 4000;
 export const SUBSEQUENT_PHRASE_INTERVAL_MS = 1000;
 export const TRANSITION_DURATION_MS = 250;
 
