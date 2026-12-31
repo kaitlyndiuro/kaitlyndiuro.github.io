@@ -56,7 +56,8 @@ a:hover {
   color: var(--accent-dark);
 }
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.privacy-copy:focus-visible {
   outline: 3px solid var(--accent-dark);
   outline-offset: 4px;
   border-radius: 3px;
@@ -619,7 +620,7 @@ li::marker {
 }
 .privacy-dialog-heading {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 18px;
   padding-bottom: 20px;
@@ -640,6 +641,9 @@ li::marker {
   line-height: 1;
   cursor: pointer;
 }
+.privacy-copy-area {
+  position: relative;
+}
 .privacy-copy {
   max-height: 43vh;
   overflow-y: auto;
@@ -659,6 +663,17 @@ li::marker {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.privacy-scroll-hint {
+  position: absolute;
+  inset: auto 0 0;
+  padding-block: 40px 4px;
+  background: linear-gradient(rgb(255 255 255 / 0%), var(--surface) 60%);
+  color: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
 .analytics-preference {
   padding-top: 18px;
   border-top: 1px solid var(--line);
@@ -670,10 +685,6 @@ li::marker {
   color: var(--muted);
   font-size: 13px;
 }
-.analytics-preference .preference-scope {
-  margin-top: 5px;
-  font-size: 12px;
-}
 .preference-control {
   display: flex;
   align-items: center;
@@ -684,8 +695,9 @@ li::marker {
   font-weight: 700;
 }
 .preference-control input {
-  width: 44px;
+  width: 24px;
   height: 24px;
+  margin: 0;
   accent-color: var(--accent-dark);
   cursor: pointer;
 }
@@ -828,6 +840,10 @@ li::marker {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
     padding: 20px;
+  }
+  /* Leave room for two lines, so the dialog stays the same size when the message changes. */
+  .preference-status {
+    min-height: calc(2 * 1.65em);
   }
   .site-footer {
     align-items: baseline;
