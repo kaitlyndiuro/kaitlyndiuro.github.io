@@ -45,7 +45,7 @@ function Hero() {
   return (
     <section className="hero" id="top" aria-labelledby="page-title">
       <div className="hero-copy">
-        <p className="eyebrow">{copy.identity.role}</p>
+        <p className="section-label">{copy.identity.role}</p>
         <h1 id="page-title">
           {copy.identity.name}
           <span>.</span>
@@ -102,7 +102,7 @@ function SectionHeading({
 }) {
   return (
     <div className="section-heading">
-      <p className="eyebrow">
+      <p className="section-label">
         <span>{number}</span> / {label}
       </p>
       <h2 id={id}>{title}</h2>
