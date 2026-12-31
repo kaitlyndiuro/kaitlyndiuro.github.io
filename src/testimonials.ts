@@ -5,9 +5,8 @@ export type Testimonial = {
   sourceUrl?: string;
 };
 
-export const testimonials: { gcs: Testimonial[]; myca: Testimonial[] } = {
-  gcs: [],
-  myca: [
+export const testimonials: { consumerBanking: Testimonial[] } = {
+  consumerBanking: [
     {
       id: '24',
       quote:

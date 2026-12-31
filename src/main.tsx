@@ -125,7 +125,7 @@ function Experience() {
               {role.title === 'Engineer III, Consumer Banking' && (
                 <TestimonialCarousel
                   roleLabel="Consumer Banking"
-                  testimonials={testimonials.myca}
+                  testimonials={testimonials.consumerBanking}
                 />
               )}
             </div>

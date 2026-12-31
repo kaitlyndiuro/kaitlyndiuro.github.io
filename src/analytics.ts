@@ -1,8 +1,7 @@
 export type AnalyticsStatus =
   'checking' | 'enabled' | 'disabled' | 'gpc' | 'unavailable' | 'region-blocked' | 'error';
 
-type AnalyticsEvent =
-  'resume_download' | 'resume_view' | 'linkedin_click' | 'email_click' | 'testimonial_link_click';
+type AnalyticsEvent = 'resume_download' | 'linkedin_click' | 'testimonial_link_click';
 
 const PREFERENCE_KEY = 'analytics-preference';
 const WORKER_URL = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
