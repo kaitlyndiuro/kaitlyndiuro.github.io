@@ -604,6 +604,10 @@ li::marker {
   color: var(--ink);
   box-shadow: 0 24px 80px rgb(23 37 34 / 24%);
 }
+/* The dialog isn't a control, so it needs no outline. The controls inside it keep theirs. */
+.privacy-dialog:focus {
+  outline: none;
+}
 .privacy-dialog::backdrop {
   background: rgb(23 37 34 / 58%);
 }
@@ -684,19 +688,6 @@ li::marker {
 }
 .preference-control input:disabled {
   cursor: not-allowed;
-}
-.preference-disable {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: transparent;
-  color: var(--accent-dark);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: underline;
-  cursor: pointer;
 }
 .skip-link {
   position: fixed;
