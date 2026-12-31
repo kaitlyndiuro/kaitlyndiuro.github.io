@@ -7,7 +7,6 @@ import {
   subscribeAnalyticsStatus,
   updateAnalyticsPreference,
 } from './analytics';
-import './styles.css';
 
 const privacyCopy = (
   <>

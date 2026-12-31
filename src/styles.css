@@ -208,19 +208,6 @@ h1 {
   font-size: 16px;
   line-height: 1.8;
 }
-.email-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  margin-top: 8px;
-  color: var(--accent-dark);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: #9bbcb0;
-  text-underline-offset: 4px;
-  overflow-wrap: anywhere;
-}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -311,8 +298,6 @@ h3 {
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.4;
-}
-.timeline {
 }
 .role {
   display: grid;
@@ -891,12 +876,6 @@ li::marker {
   }
   .desktop-break {
     display: none;
-  }
-  .actions {
-    align-items: stretch;
-  }
-  .button {
-    flex: 1 1 auto;
   }
 }
 
