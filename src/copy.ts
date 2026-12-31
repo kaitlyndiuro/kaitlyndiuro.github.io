@@ -13,7 +13,7 @@ export const copy = {
   },
   accessibility: {
     skipToContent: 'Skip to content',
-    homeLink: 'Kaitlyn Diuro, home',
+    homeLink: 'KD, Kaitlyn Diuro home',
     portraitAlt: 'Kaitlyn Diuro',
   },
   hero: {
