@@ -24,7 +24,8 @@ afterAll(() => {
  * Makes a fake site for one test. Jest runs these tests in Node.js, which has no
  * web page, so this replaces the browser features analytics.ts uses with simple
  * stand-ins:
- * - localStorage, navigator and location hold whatever the test asks for.
+ * - localStorage, sessionStorage, navigator and location hold whatever the test
+ *   asks for.
  * - document and window record the scripts and Clarity calls instead of running
  *   them.
  * - fetch returns a made-up answer instead of contacting the Worker.
@@ -52,6 +53,12 @@ async function openSite({
       if (storageFails) throw new Error('storage unavailable');
       saved.set(key, value);
     },
+  };
+  const savedForTab = new Map();
+  globalThis.sessionStorage = {
+    getItem: (key) => savedForTab.get(key) ?? null,
+    setItem: (key, value) => savedForTab.set(key, value),
+    removeItem: (key) => savedForTab.delete(key),
   };
   Object.defineProperty(globalThis, 'navigator', {
     configurable: true,
@@ -186,6 +193,23 @@ describe('opting out', () => {
 
     site.analytics.trackAnalyticsEvent('linkedin_click');
     expect(site.sentToClarity('event')).toEqual([]);
+  });
+
+  test('asks the reloaded page to reopen the dialog once', async () => {
+    const site = await openSiteWithClarity();
+    site.analytics.disablePreferenceFromDialog();
+
+    expect(site.analytics.takeDialogReopenRequest()).toBe(true);
+    expect(site.analytics.takeDialogReopenRequest()).toBe(false);
+  });
+
+  test('in another tab reloads this one without opening the dialog', async () => {
+    const site = await openSiteWithClarity();
+    globalThis.localStorage.setItem('analytics-preference', 'disabled');
+    site.analytics.handleAnalyticsStorage({ key: 'analytics-preference', newValue: 'disabled' });
+
+    expect(site.reloadCount()).toBe(1);
+    expect(site.analytics.takeDialogReopenRequest()).toBe(false);
   });
 
   test('during the location check clears cookies and ignores a late yes', async () => {

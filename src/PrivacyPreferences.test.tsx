@@ -50,6 +50,19 @@ describe('PrivacyPreferences', () => {
     ).toBeTruthy();
   });
 
+  test('opens by itself once after the page reloads for an opt-out', async () => {
+    sessionStorage.setItem('reopen-privacy-dialog', 'true');
+    const trigger = await renderPreferences();
+    expect(screen.getByRole('dialog', { name: 'Privacy & Analytics' })).toBeTruthy();
+    expect(sessionStorage.getItem('reopen-privacy-dialog')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Close privacy/ }));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(document.activeElement).toBe(trigger);
+    });
+  });
+
   test('explains when the choice cannot be saved', async () => {
     const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('storage unavailable');

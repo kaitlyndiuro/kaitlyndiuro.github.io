@@ -5,6 +5,7 @@ import {
   getAnalyticsStatus,
   hasPreferencePersistenceFailed,
   subscribeAnalyticsStatus,
+  takeDialogReopenRequest,
 } from './analytics';
 
 const privacyCopy = (
@@ -69,7 +70,8 @@ function statusMessage(status: ReturnType<typeof getAnalyticsStatus>) {
 
 export function PrivacyPreferences() {
   const [status, setStatus] = useState(getAnalyticsStatus());
-  const [open, setOpen] = useState(false);
+  // Starts open if the page just reloaded because the visitor opted out here.
+  const [open, setOpen] = useState(takeDialogReopenRequest);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
