@@ -138,3 +138,27 @@ test('opting back in reruns geographic eligibility after a stored opt-out', asyn
   assert.equal(ctx.calls.filter((call) => call[0] === 'fetch').length, 1);
   assert.equal(ctx.scripts.length, 1);
 });
+
+test('in-page section navigation keeps analytics active without a reload', async () => {
+  for (const hash of ['#top', '#main', '#experience', '#skills', '#education']) {
+    const ctx = await setup();
+    await ctx.module.initializeAnalytics();
+    ctx.scripts[0].onload();
+    ctx.location.hash = hash;
+    ctx.module.recheckAnalytics();
+    assert.equal(ctx.reloads, 0);
+    assert.equal(ctx.module.getAnalyticsStatus(), 'enabled');
+    ctx.module.trackAnalyticsEvent('resume_download');
+    assert.deepEqual(globalThis.window.clarity.q.at(-1), ['event', 'resume_download']);
+  }
+});
+
+test('an unrecognized fragment stops analytics on recheck', async () => {
+  const ctx = await setup();
+  await ctx.module.initializeAnalytics();
+  ctx.scripts[0].onload();
+  ctx.location.hash = '#private';
+  ctx.module.recheckAnalytics();
+  assert.equal(ctx.module.getAnalyticsStatus(), 'disabled');
+  assert.equal(ctx.reloads, 1);
+});

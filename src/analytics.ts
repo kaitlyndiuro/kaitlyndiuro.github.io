@@ -13,6 +13,8 @@ const PREFERENCE_KEY = 'analytics-preference';
 const WORKER_URL = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
 const PRODUCTION_ORIGIN = 'https://kaitlyndiuro.github.io';
 const CLARITY_PROJECT_ID = 'znv5t31x2w';
+// In-page navigation targets. Any other fragment, or any query string, keeps analytics off.
+const SECTION_HASHES = new Set(['', '#top', '#main', '#experience', '#skills', '#education']);
 
 let status: AnalyticsStatus = 'checking';
 let blockedInMemory = false;
@@ -60,7 +62,7 @@ function getPreference(): 'enabled' | 'disabled' | 'unknown' | 'unavailable' {
 }
 
 function isSafeUrl() {
-  return location.origin === PRODUCTION_ORIGIN && location.search.length === 0 && location.hash.length === 0;
+  return location.origin === PRODUCTION_ORIGIN && location.search.length === 0 && SECTION_HASHES.has(location.hash);
 }
 
 function isBlocked() {
