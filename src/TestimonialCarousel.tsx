@@ -82,6 +82,10 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
     if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
   };
 
+  /*
+   * The controls appear twice because they sit beside the heading on phones and below
+   * the quote on wider screens. styles.css shows one set at a time.
+   */
   return (
     <section
       className="testimonial-carousel"

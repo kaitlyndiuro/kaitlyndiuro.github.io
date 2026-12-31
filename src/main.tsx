@@ -229,6 +229,13 @@ createRoot(rootElement).render(
 );
 
 void initializeAnalytics();
+
+/*
+ * The visitor's choice can change after the page loads, so check again when:
+ * - another tab changes the saved choice (storage)
+ * - the page is shown again, such as with the back button (pageshow)
+ * - the visitor switches back to this tab (visibilitychange)
+ */
 window.addEventListener('storage', handleAnalyticsStorage);
 window.addEventListener('pageshow', recheckAnalytics);
 document.addEventListener('visibilitychange', () => {

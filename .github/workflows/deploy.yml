@@ -1,4 +1,6 @@
 name: Deploy resume to GitHub Pages
+# Publishes the site when a pull request is merged. If lint, a test or the build
+# fails, the deploy job never runs and the current site stays up.
 on:
   push:
     branches: [main]

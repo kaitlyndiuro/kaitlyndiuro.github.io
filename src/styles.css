@@ -125,6 +125,7 @@ nav a:hover,
   min-height: 400px;
   padding-block: clamp(62px, 9vw, 108px) clamp(48px, 7vw, 82px);
   display: grid;
+  /* The photo column grows from 200px to 320px as the window widens from 1024px to 1120px. */
   grid-template-columns: minmax(0, 1fr) clamp(200px, calc(125vw - 1080px), 320px);
   align-items: center;
   gap: clamp(24px, 4vw, 48px);
