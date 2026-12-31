@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { blockExternal } from './helpers';
 
-// Behavior does not depend on width in a way the visual tests miss, so run at one phone and one desktop width.
+// One phone and one desktop width are enough to cover both layouts.
 test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(!['w402', 'w1280'].includes(testInfo.project.name), 'runs at phone and desktop widths only');
+  test.skip(
+    !['w402', 'w1280'].includes(testInfo.project.name),
+    'runs at phone and desktop widths only',
+  );
   await blockExternal(page);
   await page.goto('/');
 });
@@ -29,18 +32,25 @@ test('LinkedIn links open safely in a new tab', async ({ page }) => {
 test('the resume button points at a downloadable PDF that exists', async ({ page, request }) => {
   const link = page.locator('a[download]');
   await expect(link).toHaveAttribute('download', 'Kaitlyn_Diuro_Resume_Website.pdf');
-  const response = await request.get(new URL('Kaitlyn_Diuro_Resume_Website.pdf', page.url()).toString());
+  const response = await request.get(
+    new URL('Kaitlyn_Diuro_Resume_Website.pdf', page.url()).toString(),
+  );
   expect(response.ok()).toBe(true);
   expect(response.headers()['content-type']).toContain('pdf');
 });
 
-test('the skip link is the first tab stop and moves focus to the main content', async ({ page }) => {
+test('the skip link is the first tab stop and moves focus to the main content', async ({
+  page,
+}) => {
   await page.locator('.animated-headline-phrase[data-active="true"]').waitFor();
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#main$/);
+  // The next Tab goes to the first link in the main content, not back to the menu.
+  await page.keyboard.press('Tab');
+  await expect(page.locator('main a').first()).toBeFocused();
 });
 
 test('carousel buttons change the testimonial and wrap around', async ({ page }) => {
@@ -48,8 +58,14 @@ test('carousel buttons change the testimonial and wrap around', async ({ page })
   const slides = carousel.locator('.testimonial-slide');
   const count = await slides.count();
   test.skip(count < 2, 'needs at least two testimonials');
-  const next = carousel.getByRole('button', { name: /^Next testimonial/ }).locator('visible=true').first();
-  const previous = carousel.getByRole('button', { name: /^Previous testimonial/ }).locator('visible=true').first();
+  const next = carousel
+    .getByRole('button', { name: /^Next testimonial/ })
+    .locator('visible=true')
+    .first();
+  const previous = carousel
+    .getByRole('button', { name: /^Previous testimonial/ })
+    .locator('visible=true')
+    .first();
   await carousel.scrollIntoViewIfNeeded();
 
   const active = carousel.locator('.testimonial-slide.is-active');
