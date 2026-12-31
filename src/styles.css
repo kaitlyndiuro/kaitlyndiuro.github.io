@@ -604,6 +604,7 @@ li::marker {
   color: var(--ink);
   box-shadow: 0 24px 80px rgb(23 37 34 / 24%);
 }
+/* The dialog isn't a control, so it needs no outline. The controls inside it keep theirs. */
 .privacy-dialog:focus {
   outline: none;
 }
