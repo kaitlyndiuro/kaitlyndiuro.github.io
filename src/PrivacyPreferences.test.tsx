@@ -18,12 +18,13 @@ describe('PrivacyPreferences', () => {
     jest.doMock('react', () => React);
   });
 
-  test('stays closed until requested, then focuses the close button', async () => {
+  test('stays closed until requested, then focuses the dialog', async () => {
     const trigger = await renderPreferences();
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(trigger);
-    expect(screen.getByRole('dialog', { name: 'Privacy & Analytics' })).toBeTruthy();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Close privacy/ }));
+    expect(document.activeElement).toBe(
+      screen.getByRole('dialog', { name: 'Privacy & Analytics' }),
+    );
   });
 
   test('closing returns focus to the button that opened it', async () => {
@@ -66,7 +67,9 @@ describe('PrivacyPreferences', () => {
   test('opens by itself once after the page reloads for an opt-out', async () => {
     sessionStorage.setItem('reopen-privacy-dialog', 'true');
     const trigger = await renderPreferences();
-    expect(screen.getByRole('dialog', { name: 'Privacy & Analytics' })).toBeTruthy();
+    expect(document.activeElement).toBe(
+      screen.getByRole('dialog', { name: 'Privacy & Analytics' }),
+    );
     expect(sessionStorage.getItem('reopen-privacy-dialog')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /^Close privacy/ }));

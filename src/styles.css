@@ -604,6 +604,9 @@ li::marker {
   color: var(--ink);
   box-shadow: 0 24px 80px rgb(23 37 34 / 24%);
 }
+.privacy-dialog:focus {
+  outline: none;
+}
 .privacy-dialog::backdrop {
   background: rgb(23 37 34 / 58%);
 }

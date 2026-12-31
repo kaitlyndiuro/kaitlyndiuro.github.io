@@ -74,7 +74,6 @@ export function PrivacyPreferences() {
   const [open, setOpen] = useState(takeDialogReopenRequest);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => subscribeAnalyticsStatus(setStatus), []);
 
@@ -87,7 +86,11 @@ export function PrivacyPreferences() {
     if (!dialog) return;
     if (open && !dialog.open) {
       dialog.showModal();
-      closeRef.current?.focus();
+      /*
+       * By default the browser focuses the close button and may outline it, as if the
+       * visitor had chosen it. Focus the dialog itself instead, which has no outline.
+       */
+      dialog.focus();
     } else if (!open && dialog.open) dialog.close();
   }, [open]);
 
@@ -117,6 +120,7 @@ export function PrivacyPreferences() {
       <dialog
         ref={dialogRef}
         className="privacy-dialog"
+        tabIndex={-1}
         aria-labelledby="privacy-title"
         onCancel={() => setOpen(false)}
         onClose={() => setOpen(false)}
@@ -125,7 +129,6 @@ export function PrivacyPreferences() {
           <div className="privacy-dialog-heading">
             <h2 id="privacy-title">Privacy &amp; Analytics</h2>
             <button
-              ref={closeRef}
               className="privacy-close"
               type="button"
               aria-label="Close privacy and analytics dialog"
