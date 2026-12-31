@@ -10,8 +10,13 @@ test('home page, full length', async ({ page }) => {
 
   await page.goto('/');
   // Reduced motion makes the headline settle on its final phrase.
-  await expect(page.locator('.animated-headline-phrase[data-active="true"]')).toHaveText('favorite hire.');
-  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }' });
+  await expect(page.locator('.animated-headline-phrase[data-active="true"]')).toHaveText(
+    'favorite hire.',
+  );
+  await page.addStyleTag({
+    content:
+      '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }',
+  });
 
   // Scroll to the bottom so every image and lazy section is loaded.
   await page.evaluate(async () => {

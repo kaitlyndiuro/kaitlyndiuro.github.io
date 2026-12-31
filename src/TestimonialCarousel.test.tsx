@@ -15,8 +15,14 @@ function renderCarousel(items = testimonials) {
 
 // Inactive slides are aria-hidden, so a role query only finds the visible one.
 const activeSlide = () => screen.getByRole('group');
-const next = () => fireEvent.click(screen.getAllByRole('button', { name: 'Next testimonial for Consumer Banking' })[0]);
-const previous = () => fireEvent.click(screen.getAllByRole('button', { name: 'Previous testimonial for Consumer Banking' })[0]);
+const next = () =>
+  fireEvent.click(
+    screen.getAllByRole('button', { name: 'Next testimonial for Consumer Banking' })[0],
+  );
+const previous = () =>
+  fireEvent.click(
+    screen.getAllByRole('button', { name: 'Previous testimonial for Consumer Banking' })[0],
+  );
 
 function swipe(from: { x: number; y: number }, to: { x: number; y: number }) {
   const quote = screen.getByText(/First quote/);

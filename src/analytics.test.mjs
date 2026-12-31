@@ -1,164 +1,308 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import ts from 'typescript';
+/*
+ * Checks when Microsoft Clarity may load and what happens when a visitor opts
+ * out. Nothing real is contacted, because openSite() below makes a fake site.
+ */
 
-const ORIGIN = 'https://kaitlyndiuro.github.io';
+import { afterAll, beforeAll, describe, expect, jest, test } from '@jest/globals';
+
+const SITE = 'https://kaitlyndiuro.github.io';
 const WORKER = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
 
-async function setup({ preference = null, gpc = false, pathname = '/', search = '', hash = '', workerResponse, fetchError = false, storageFails = false } = {}) {
-  const values = new Map(preference === null ? [] : [['analytics-preference', preference]]);
-  const calls = [];
+// What the location check can answer.
+const YES = { ok: true, json: async () => ({ analyticsAllowed: true }) };
+const NO = { ok: true, json: async () => ({ analyticsAllowed: false }) };
+
+// Run as the production build; see jest-transform.cjs.
+beforeAll(() => {
+  globalThis.__TEST_PROD__ = true;
+});
+afterAll(() => {
+  delete globalThis.__TEST_PROD__;
+});
+
+/*
+ * Makes a fake site for one test. Jest runs these tests in Node.js, which has no
+ * web page, so this replaces the browser features analytics.ts uses with simple
+ * stand-ins:
+ * - localStorage, sessionStorage, navigator and location hold whatever the test
+ *   asks for.
+ * - document and window record the scripts and Clarity calls instead of running
+ *   them.
+ * - fetch returns a made-up answer instead of contacting the Worker.
+ *
+ * It then loads the real analytics.ts, which can't tell the difference. With no
+ * options, the visitor passes every check.
+ */
+async function openSite({
+  savedChoice = null,
+  privacySignal = false,
+  search = '',
+  hash = '',
+  checkLocation = async () => YES,
+  storageFails = false,
+} = {}) {
+  const saved = new Map(savedChoice === null ? [] : [['analytics-preference', savedChoice]]);
   const scripts = [];
+  const locationChecks = [];
+  const callsBeforeLoading = [];
   let reloads = 0;
-  const location = { origin: ORIGIN, pathname, search, hash, hostname: 'kaitlyndiuro.github.io', reload: () => { reloads += 1; } };
-  const listeners = new Map();
+
   globalThis.localStorage = {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => { if (storageFails) throw new Error('storage unavailable'); values.set(key, value); },
+    getItem: (key) => saved.get(key) ?? null,
+    setItem: (key, value) => {
+      if (storageFails) throw new Error('storage unavailable');
+      saved.set(key, value);
+    },
   };
-  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { globalPrivacyControl: gpc } });
-  globalThis.location = location;
+  const savedForTab = new Map();
+  globalThis.sessionStorage = {
+    getItem: (key) => savedForTab.get(key) ?? null,
+    setItem: (key, value) => savedForTab.set(key, value),
+    removeItem: (key) => savedForTab.delete(key),
+  };
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { globalPrivacyControl: privacySignal },
+  });
+  globalThis.location = {
+    origin: SITE,
+    hostname: 'kaitlyndiuro.github.io',
+    search,
+    hash,
+    reload: () => {
+      reloads += 1;
+    },
+  };
   globalThis.document = {
-    head: { appendChild: (script) => { scripts.push(script); } },
-    createElement: () => ({ async: false, src: '', onload: null, onerror: null }),
+    head: { appendChild: (script) => scripts.push(script) },
+    createElement: () => ({}),
     cookie: '',
-    addEventListener: (type, listener) => listeners.set(type, listener),
   };
   globalThis.window = {
     setTimeout,
     clearTimeout,
-    addEventListener: (type, listener) => listeners.set(type, listener),
-    location,
-    clarity: (...args) => calls.push(args),
+    clarity: (...args) => callsBeforeLoading.push(args),
   };
-  globalThis.fetch = async (url, options) => {
-    calls.push(['fetch', url, options]);
-    if (fetchError) throw new Error('network failure');
-    return workerResponse ?? { ok: true, json: async () => ({ analyticsAllowed: true }) };
+  globalThis.fetch = (url, options) => {
+    locationChecks.push({ url, options });
+    return checkLocation();
   };
-  const source = await readFile(new URL('./analytics.ts', import.meta.url), 'utf8');
-  const { outputText } = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } });
-  const code = outputText.replace('import.meta.env?.PROD', 'true');
-  const module = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}#${Math.random()}`);
-  return { module, calls, scripts, values, location, get reloads() { return reloads; }, listeners };
+
+  // The analytics code remembers things between calls, so load a fresh copy.
+  jest.resetModules();
+  const analytics = await import('./analytics');
+
+  return {
+    analytics,
+    scripts,
+    locationChecks,
+    reloadCount: () => reloads,
+    savedChoice: () => saved.get('analytics-preference'),
+    clarityFinishesLoading: () => scripts[0].onload(),
+    // Everything sent to Clarity with this name, such as 'event'.
+    sentToClarity: (name) =>
+      [...callsBeforeLoading, ...(globalThis.window.clarity.q ?? [])].filter(
+        (call) => call[0] === name,
+      ),
+  };
 }
 
-test('eligible default production visit loads the standard Clarity script after Worker approval', async () => {
-  const ctx = await setup();
-    await ctx.module.initializeAnalytics();
-    assert.equal(ctx.scripts.length, 1);
-    assert.equal(ctx.scripts[0].src, 'https://www.clarity.ms/tag/znv5t31x2w');
-    assert.equal(ctx.scripts[0].async, true);
-    const fetch = ctx.calls.find((call) => call[0] === 'fetch');
-    assert.equal(fetch[1], WORKER);
-    assert.equal(fetch[2].credentials, 'omit');
-    assert.equal(fetch[2].method, 'GET');
-    assert.equal(ctx.calls.some((call) => call[0] === 'consentv2' || (call[0] === 'consent' && call[1] === true)), false);
-    ctx.scripts[0].onload();
-    ctx.module.trackAnalyticsEvent('linkedin_click');
-    assert.deepEqual(globalThis.window.clarity.q.at(-1), ['event', 'linkedin_click']);
+// A visit where every check passed and Clarity is running.
+async function openSiteWithClarity(options) {
+  const site = await openSite(options);
+  await site.analytics.initializeAnalytics();
+  site.clarityFinishesLoading();
+  return site;
+}
+
+const consentDenied = ['consentv2', { analytics_Storage: 'DENIED', ad_Storage: 'DENIED' }];
+const clearedCookie = /_clsk=; Max-Age=0.*domain=kaitlyndiuro\.github\.io/;
+
+describe('loading Clarity', () => {
+  test('loads and records events when every check passes', async () => {
+    const site = await openSiteWithClarity();
+
+    expect(site.scripts).toHaveLength(1);
+    expect(site.scripts[0].src).toBe('https://www.clarity.ms/tag/znv5t31x2w');
+    expect(site.scripts[0].async).toBe(true);
+    expect(site.sentToClarity('consent')).toEqual([]);
+    expect(site.sentToClarity('consentv2')).toEqual([]);
+
+    site.analytics.trackAnalyticsEvent('linkedin_click');
+    expect(site.sentToClarity('event')).toEqual([['event', 'linkedin_click']]);
+  });
+
+  test('asks the Worker for the location without sending cookies', async () => {
+    const site = await openSite();
+    await site.analytics.initializeAnalytics();
+
+    expect(site.locationChecks[0].url).toBe(WORKER);
+    expect(site.locationChecks[0].options).toMatchObject({ method: 'GET', credentials: 'omit' });
+  });
+
+  test('checks the location only once if started twice', async () => {
+    const site = await openSite();
+    await Promise.all([site.analytics.initializeAnalytics(), site.analytics.initializeAnalytics()]);
+
+    expect(site.locationChecks).toHaveLength(1);
+    expect(site.scripts).toHaveLength(1);
+  });
+
+  test.each([
+    ['the browser sends a privacy signal', { privacySignal: true }],
+    ['the visitor opted out before', { savedChoice: 'disabled' }],
+    ['the URL has a query string', { search: '?token=private' }],
+    ['the URL has an unknown fragment', { hash: '#private' }],
+  ])('stays off without checking the location when %s', async (_reason, options) => {
+    const site = await openSite(options);
+    await site.analytics.initializeAnalytics();
+    site.analytics.trackAnalyticsEvent('linkedin_click');
+
+    expect(site.locationChecks).toEqual([]);
+    expect(site.scripts).toEqual([]);
+    expect(site.sentToClarity('event')).toEqual([]);
+  });
+
+  test.each([
+    ['says no', async () => NO],
+    [
+      'gives an unexpected answer',
+      async () => ({ ok: true, json: async () => ({ analyticsAllowed: 'true' }) }),
+    ],
+    ['returns an error', async () => ({ ...YES, ok: false })],
+    ["can't be reached", () => Promise.reject(new Error('network failure'))],
+  ])('stays off when the location check %s', async (_reason, checkLocation) => {
+    const site = await openSite({ checkLocation });
+    await site.analytics.initializeAnalytics();
+    site.analytics.trackAnalyticsEvent('linkedin_click');
+
+    expect(site.scripts).toEqual([]);
+    expect(site.sentToClarity('event')).toEqual([]);
+  });
 });
 
-test('GPC, opt-out, unsafe URL, denial, malformed response, and Worker errors never load Clarity', async (t) => {
-  for (const [name, options] of [
-    ['GPC', { gpc: true }],
-    ['stored opt-out', { preference: 'disabled' }],
-    ['query string', { search: '?token=private' }],
-    ['fragment', { hash: '#private' }],
-    ['geo denied', { workerResponse: { ok: true, json: async () => ({ analyticsAllowed: false }) } }],
-    ['invalid boolean', { workerResponse: { ok: true, json: async () => ({ analyticsAllowed: 'true' }) } }],
-    ['HTTP error', { workerResponse: { ok: false, json: async () => ({ analyticsAllowed: true }) } }],
-    ['network failure', { fetchError: true }],
-  ]) {
-    await t.test(name, async () => {
-      const ctx = await setup(options);
-        await ctx.module.initializeAnalytics();
-        assert.equal(ctx.scripts.length, 0);
-        ctx.module.trackAnalyticsEvent('linkedin_click');
-        assert.equal(ctx.calls.some((call) => call[0] === 'event'), false);
-        if (options.gpc || options.preference || options.search || options.hash) {
-          assert.equal(ctx.calls.some((call) => call[0] === 'fetch'), false);
-        }
+describe('opting out', () => {
+  test('saves the choice, clears cookies and reloads when Clarity is running', async () => {
+    const site = await openSiteWithClarity();
+    site.analytics.disablePreferenceFromDialog();
+
+    expect(site.savedChoice()).toBe('disabled');
+    expect(site.sentToClarity('consentv2')).toEqual([consentDenied]);
+    expect(globalThis.document.cookie).toMatch(clearedCookie);
+    expect(site.reloadCount()).toBe(1);
+
+    site.analytics.trackAnalyticsEvent('linkedin_click');
+    expect(site.sentToClarity('event')).toEqual([]);
+  });
+
+  test('asks the reloaded page to reopen the dialog once', async () => {
+    const site = await openSiteWithClarity();
+    site.analytics.disablePreferenceFromDialog();
+
+    expect(site.analytics.takeDialogReopenRequest()).toBe(true);
+    expect(site.analytics.takeDialogReopenRequest()).toBe(false);
+  });
+
+  test('in another tab reloads this one without opening the dialog', async () => {
+    const site = await openSiteWithClarity();
+    globalThis.localStorage.setItem('analytics-preference', 'disabled');
+    site.analytics.handleAnalyticsStorage({ key: 'analytics-preference', newValue: 'disabled' });
+
+    expect(site.reloadCount()).toBe(1);
+    expect(site.analytics.takeDialogReopenRequest()).toBe(false);
+  });
+
+  test('during the location check clears cookies and ignores a late yes', async () => {
+    let answer;
+    const site = await openSite({
+      checkLocation: () => new Promise((resolve) => (answer = resolve)),
     });
-  }
+    const starting = site.analytics.initializeAnalytics();
+    site.analytics.disablePreferenceFromDialog();
+    answer(YES);
+    await starting;
+
+    expect(site.savedChoice()).toBe('disabled');
+    expect(globalThis.document.cookie).toMatch(clearedCookie);
+    expect(site.scripts).toEqual([]);
+  });
+
+  test('and back in during the location check ignores the first answer', async () => {
+    const answers = [];
+    const site = await openSite({
+      checkLocation: () => new Promise((resolve) => answers.push(resolve)),
+    });
+    const firstCheck = site.analytics.initializeAnalytics();
+    site.analytics.disablePreferenceFromDialog();
+    site.analytics.enablePreferenceFromDialog();
+    const secondCheck = site.analytics.initializeAnalytics();
+
+    answers[0](YES);
+    await firstCheck;
+    expect(site.scripts).toEqual([]);
+
+    answers[1](YES);
+    await secondCheck;
+    expect(site.scripts).toHaveLength(1);
+  });
+
+  // Reloading would forget a choice that couldn't be saved.
+  test.each([
+    ['while Clarity is running', ['clarityFinishesLoading', 'optOut']],
+    ['while Clarity is still loading', ['optOut', 'clarityFinishesLoading']],
+  ])("stays off without reloading if the choice can't be saved %s", async (_when, steps) => {
+    const site = await openSite({ storageFails: true });
+    await site.analytics.initializeAnalytics();
+    const actions = {
+      clarityFinishesLoading: site.clarityFinishesLoading,
+      optOut: site.analytics.disablePreferenceFromDialog,
+    };
+    steps.forEach((step) => actions[step]());
+
+    expect(site.reloadCount()).toBe(0);
+    expect(site.analytics.getAnalyticsStatus()).toBe('unavailable');
+    expect(site.sentToClarity('consentv2')).toEqual([consentDenied]);
+
+    site.analytics.trackAnalyticsEvent('linkedin_click');
+    expect(site.sentToClarity('event')).toEqual([]);
+  });
 });
 
-test('opting out after script insertion revokes, clears cookies, persists disabled, and reloads', async () => {
-  const ctx = await setup();
-    await ctx.module.initializeAnalytics();
-    ctx.scripts[0].onload();
-    ctx.module.updateAnalyticsPreference(false);
-    assert.equal(ctx.values.get('analytics-preference'), 'disabled');
-    assert.equal(ctx.reloads, 1);
-    assert.ok(globalThis.window.clarity.q.some((call) => call[0] === 'consentv2' && call[1].analytics_Storage === 'DENIED' && call[1].ad_Storage === 'DENIED'));
-    assert.equal(globalThis.window.clarity.q.some((call) => call[0] === 'consent'), false);
-    assert.match(globalThis.document.cookie, /_clsk=.*domain=kaitlyndiuro\.github\.io/);
-    ctx.module.trackAnalyticsEvent('linkedin_click');
-    assert.equal(ctx.calls.some((call) => call[0] === 'event'), false);
+test('opting back in checks the location again before loading Clarity', async () => {
+  const site = await openSite({ savedChoice: 'disabled' });
+  await site.analytics.initializeAnalytics();
+  expect(site.scripts).toEqual([]);
+
+  site.analytics.enablePreferenceFromDialog();
+  expect(site.savedChoice()).toBe('enabled');
+  expect(site.locationChecks).toHaveLength(1);
+
+  // Returns the check that's already running, so the test can wait for it.
+  await site.analytics.initializeAnalytics();
+  expect(site.scripts).toHaveLength(1);
 });
 
-test('duplicate initialization is single-flight and an opt-out cancels a late Worker approval', async () => {
-  const ctx = await setup();
-  let resolveWorker;
-  globalThis.fetch = async (...args) => {
-    ctx.calls.push(['fetch', ...args]);
-    return new Promise((resolve) => { resolveWorker = resolve; });
-  };
-  const first = ctx.module.initializeAnalytics();
-  const second = ctx.module.initializeAnalytics();
-  assert.equal(first, second);
-  assert.equal(ctx.calls.filter((call) => call[0] === 'fetch').length, 1);
-  ctx.module.updateAnalyticsPreference(false);
-  resolveWorker({ ok: true, json: async () => ({ analyticsAllowed: true }) });
-  await first;
-  assert.equal(ctx.scripts.length, 0);
-  assert.equal(ctx.values.get('analytics-preference'), 'disabled');
-});
+describe('coming back to the page', () => {
+  test.each(['#top', '#main', '#experience', '#skills', '#education'])(
+    'keeps analytics on when the URL ends in %s',
+    async (hash) => {
+      const site = await openSiteWithClarity();
+      globalThis.location.hash = hash;
+      site.analytics.recheckAnalytics();
 
-test('storage failure keeps analytics blocked in this page without a reload loop', async () => {
-  const ctx = await setup({ storageFails: true });
-  await ctx.module.initializeAnalytics();
-  ctx.scripts[0].onload();
-  ctx.module.updateAnalyticsPreference(false);
-  assert.equal(ctx.reloads, 0);
-  assert.equal(ctx.module.getAnalyticsStatus(), 'unavailable');
-  assert.ok(globalThis.window.clarity.q.some((call) => call[0] === 'consentv2' && call[1].analytics_Storage === 'DENIED' && call[1].ad_Storage === 'DENIED'));
-  ctx.module.trackAnalyticsEvent('linkedin_click');
-  assert.equal(globalThis.window.clarity.q.some((call) => call[0] === 'event'), false);
-});
+      expect(site.reloadCount()).toBe(0);
+      expect(site.analytics.getAnalyticsStatus()).toBe('enabled');
+      site.analytics.trackAnalyticsEvent('resume_download');
+      expect(site.sentToClarity('event')).toEqual([['event', 'resume_download']]);
+    },
+  );
 
-test('opting back in reruns geographic eligibility after a stored opt-out', async () => {
-  const ctx = await setup({ preference: 'disabled' });
-  await ctx.module.initializeAnalytics();
-  assert.equal(ctx.scripts.length, 0);
-  ctx.module.enablePreferenceFromDialog();
-  await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(ctx.values.get('analytics-preference'), 'enabled');
-  assert.equal(ctx.calls.filter((call) => call[0] === 'fetch').length, 1);
-  assert.equal(ctx.scripts.length, 1);
-});
+  test('turns analytics off when the URL has an unknown fragment', async () => {
+    const site = await openSiteWithClarity();
+    globalThis.location.hash = '#private';
+    site.analytics.recheckAnalytics();
 
-test('in-page section navigation keeps analytics active without a reload', async () => {
-  for (const hash of ['#top', '#main', '#experience', '#skills', '#education']) {
-    const ctx = await setup();
-    await ctx.module.initializeAnalytics();
-    ctx.scripts[0].onload();
-    ctx.location.hash = hash;
-    ctx.module.recheckAnalytics();
-    assert.equal(ctx.reloads, 0);
-    assert.equal(ctx.module.getAnalyticsStatus(), 'enabled');
-    ctx.module.trackAnalyticsEvent('resume_download');
-    assert.deepEqual(globalThis.window.clarity.q.at(-1), ['event', 'resume_download']);
-  }
-});
-
-test('an unrecognized fragment stops analytics on recheck', async () => {
-  const ctx = await setup();
-  await ctx.module.initializeAnalytics();
-  ctx.scripts[0].onload();
-  ctx.location.hash = '#private';
-  ctx.module.recheckAnalytics();
-  assert.equal(ctx.module.getAnalyticsStatus(), 'disabled');
-  assert.equal(ctx.reloads, 1);
+    expect(site.analytics.getAnalyticsStatus()).toBe('disabled');
+    expect(site.reloadCount()).toBe(1);
+  });
 });
