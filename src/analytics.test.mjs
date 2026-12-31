@@ -167,6 +167,16 @@ test('opting out before Clarity loads still clears its cookies', async () => {
   expect(globalThis.document.cookie).toMatch(/_clsk=.*domain=kaitlyndiuro\.github\.io/);
 });
 
+test('an opt-out that cannot be saved while Clarity loads stays off without a reload', async () => {
+  const ctx = await setup({ storageFails: true });
+  await ctx.module.initializeAnalytics();
+  ctx.module.disablePreferenceFromDialog();
+  ctx.scripts[0].onload();
+  expect(ctx.reloads).toBe(0);
+  expect(ctx.module.getAnalyticsStatus()).toBe('unavailable');
+  expect(globalThis.window.clarity.q.some((call) => call[0] === 'consentv2')).toBe(true);
+});
+
 test('duplicate initialization is single-flight and an opt-out cancels a late Worker approval', async () => {
   const ctx = await setup();
   let resolveWorker;

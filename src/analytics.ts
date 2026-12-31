@@ -64,13 +64,13 @@ export function getAnalyticsStatus() {
   return status;
 }
 
-function getPreference(): 'enabled' | 'disabled' | 'unknown' | 'unavailable' {
+function getPreference(): 'enabled' | 'disabled' | 'unavailable' {
   try {
     const value = localStorage.getItem(PREFERENCE_KEY);
     // No saved choice means the visitor hasn't opted out.
     if (value === null) return 'enabled';
     if (value === 'enabled' || value === 'disabled') return value;
-    return 'unknown';
+    return 'unavailable';
   } catch {
     return 'unavailable';
   }
@@ -84,15 +84,16 @@ function isSafeUrl() {
   );
 }
 
-// The checks that can be made without a network request. They run again at each
-// step, because the answer can change while the location check is waiting.
+// The checks that can be made without a network request. A newly loaded page
+// would reach the same answer.
+function failsLocalChecks() {
+  return navigator.globalPrivacyControl === true || getPreference() !== 'enabled' || !isSafeUrl();
+}
+
+// Checked again at each step, because the answer can change while the location
+// check or Clarity's script is loading.
 function isBlocked() {
-  return (
-    blockedInMemory ||
-    navigator.globalPrivacyControl === true ||
-    getPreference() !== 'enabled' ||
-    !isSafeUrl()
-  );
+  return blockedInMemory || failsLocalChecks();
 }
 
 function callClarity(...args: unknown[]) {
@@ -117,26 +118,22 @@ function stopAnalytics(persist: boolean) {
   controller?.abort();
   controller = undefined;
   initialization = undefined;
-  publish('disabled');
-  // Reload only if the choice is saved. Otherwise the new page wouldn't know about
-  // it and would turn analytics back on.
-  let canReload = !persist;
   if (persist) {
     try {
       localStorage.setItem(PREFERENCE_KEY, 'disabled');
-      canReload = true;
     } catch {
       persistenceFailed = true;
-      publish('unavailable');
     }
   }
+  publish(blockedStatus());
   if (clarityReady) {
     callClarity('consentv2', { analytics_Storage: 'DENIED', ad_Storage: 'DENIED' });
   }
   clearFirstPartyClarityCookies();
   // A script that has already loaded can't be removed, so reloading the page is
-  // what fully stops Clarity.
-  if (scriptInserted && canReload && !pageReloadedForOptOut) {
+  // what fully stops Clarity. If the choice couldn't be saved, don't reload: the
+  // new page wouldn't know about it and would turn analytics back on.
+  if (scriptInserted && failsLocalChecks() && !pageReloadedForOptOut) {
     pageReloadedForOptOut = true;
     location.reload();
   }
@@ -160,18 +157,7 @@ function installClarity() {
     clarityReady = true;
     // The visitor may have opted out while the script was loading.
     if (isBlocked()) {
-      callClarity('consentv2', { analytics_Storage: 'DENIED', ad_Storage: 'DENIED' });
-      clearFirstPartyClarityCookies();
-      publish('disabled');
-      if (pageReloadedForOptOut) return;
-      if (
-        getPreference() === 'disabled' ||
-        navigator.globalPrivacyControl === true ||
-        blockedInMemory
-      ) {
-        pageReloadedForOptOut = true;
-        location.reload();
-      }
+      stopAnalytics(false);
       return;
     }
     publish('enabled');
@@ -195,11 +181,7 @@ async function initialize() {
     publish('disabled');
     return;
   }
-  if (preference === 'unavailable' || preference === 'unknown') {
-    publish('unavailable');
-    return;
-  }
-  if (!isSafeUrl()) {
+  if (preference === 'unavailable' || !isSafeUrl()) {
     publish('unavailable');
     return;
   }
@@ -239,10 +221,6 @@ async function initialize() {
       (result as { analyticsAllowed: unknown }).analyticsAllowed === true;
     if (!allowed) {
       publish('region-blocked');
-      return;
-    }
-    if (currentGeneration !== generation || isBlocked()) {
-      publish(blockedStatus());
       return;
     }
     installClarity();
