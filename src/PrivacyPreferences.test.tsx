@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import * as React from 'react';
 
 const PREFERENCE_KEY = 'analytics-preference';
 
@@ -11,7 +12,11 @@ async function renderPreferences() {
 }
 
 describe('PrivacyPreferences', () => {
-  beforeEach(() => { vi.resetModules(); });
+  beforeEach(() => {
+    jest.resetModules();
+    // Keep the same React that Testing Library renders with.
+    jest.doMock('react', () => React);
+  });
 
   test('stays closed until requested, then focuses the close button', async () => {
     const trigger = await renderPreferences();
@@ -25,7 +30,7 @@ describe('PrivacyPreferences', () => {
     const trigger = await renderPreferences();
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole('button', { name: /^Close privacy/ }));
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(document.activeElement).toBe(trigger);
     });
@@ -42,7 +47,7 @@ describe('PrivacyPreferences', () => {
   });
 
   test('explains when the choice cannot be saved', async () => {
-    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('storage unavailable'); });
+    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('storage unavailable'); });
     try {
       fireEvent.click(await renderPreferences());
       const toggle = screen.getByRole<HTMLInputElement>('switch', { name: 'Allow optional analytics' });

@@ -1,12 +1,12 @@
+import { afterEach } from '@jest/globals';
 import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
 
 // jsdom has no layout engine, so it does not provide ResizeObserver.
-vi.stubGlobal('ResizeObserver', class {
+globalThis.ResizeObserver = class {
   observe() {}
   unobserve() {}
   disconnect() {}
-});
+};
 
 // Minimal modal behavior for jsdom versions that do not implement it.
 HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
