@@ -183,7 +183,7 @@ function Education() {
 function Footer() {
   return (
     <footer className="site-footer">
-      <span>{copy.identity.name}</span>
+      <span className="footer-name">{copy.identity.name}</span>
       <div className="footer-links">
         <a
           href={linkedinUrl}

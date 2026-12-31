@@ -571,6 +571,9 @@ li::marker {
   color: var(--muted);
   font-size: 13px;
 }
+.footer-name {
+  white-space: nowrap;
+}
 .footer-links {
   display: flex;
   gap: 20px;
@@ -827,7 +830,7 @@ li::marker {
     padding: 20px;
   }
   .site-footer {
-    align-items: flex-start;
+    align-items: baseline;
     padding-block: 18px;
   }
   .footer-links {
