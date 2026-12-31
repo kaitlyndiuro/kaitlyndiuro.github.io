@@ -6,9 +6,26 @@ import { trackAnalyticsEvent } from './analytics';
 type Props = { roleLabel: string; testimonials: Testimonial[] };
 
 function Arrow({ direction }: { direction: 'left' | 'right' | 'external' }) {
-  const path = direction === 'left' ? 'M19 12H5m7-7-7 7 7 7'
-    : direction === 'right' ? 'M5 12h14m-7-7 7 7-7 7' : 'M7 17 17 7M7 7h10v10';
-  return <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={path} /></svg>;
+  const path =
+    direction === 'left'
+      ? 'M19 12H5m7-7-7 7 7 7'
+      : direction === 'right'
+        ? 'M5 12h14m-7-7 7 7-7 7'
+        : 'M7 17 17 7M7 7h10v10';
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={path} />
+    </svg>
+  );
 }
 
 export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
@@ -23,8 +40,11 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
     if (!slides) return;
     const updateHeight = () => {
       const activeSlide = slides.children[active] as HTMLElement | undefined;
-      if (activeSlide) slides.style.setProperty('--active-slide-height', `${activeSlide.offsetHeight}px`);
-      const maxHeight = Math.max(...Array.from(slides.children, (child) => (child as HTMLElement).offsetHeight));
+      if (activeSlide)
+        slides.style.setProperty('--active-slide-height', `${activeSlide.offsetHeight}px`);
+      const maxHeight = Math.max(
+        ...Array.from(slides.children, (child) => (child as HTMLElement).offsetHeight),
+      );
       slides.style.setProperty('--largest-slide-height', `${maxHeight}px`);
     };
     updateHeight();
@@ -50,46 +70,123 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
   };
 
   return (
-    <section className="testimonial-carousel" aria-labelledby={headingId} aria-roledescription="carousel">
+    <section
+      className="testimonial-carousel"
+      aria-labelledby={headingId}
+      aria-roledescription="carousel"
+    >
       <div className="testimonial-heading-row">
-        <h4 id={headingId} className="testimonial-heading">In their words<span className="testimonial-sr-only"> — {roleLabel}</span></h4>
-        {count > 1 && <div className="testimonial-heading-controls">
-          <span className="testimonial-count mobile-testimonial-count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
-          <div className="testimonial-arrows mobile-testimonial-arrows">
-            <button type="button" aria-label={`Previous testimonial for ${roleLabel}`} onClick={() => move(-1)}><Arrow direction="left" /></button>
-            <button type="button" aria-label={`Next testimonial for ${roleLabel}`} onClick={() => move(1)}><Arrow direction="right" /></button>
+        <h4 id={headingId} className="testimonial-heading">
+          In their words<span className="testimonial-sr-only"> — {roleLabel}</span>
+        </h4>
+        {count > 1 && (
+          <div className="testimonial-heading-controls">
+            <span className="testimonial-count mobile-testimonial-count" aria-hidden="true">
+              {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+            </span>
+            <div className="testimonial-arrows mobile-testimonial-arrows">
+              <button
+                type="button"
+                aria-label={`Previous testimonial for ${roleLabel}`}
+                onClick={() => move(-1)}
+              >
+                <Arrow direction="left" />
+              </button>
+              <button
+                type="button"
+                aria-label={`Next testimonial for ${roleLabel}`}
+                onClick={() => move(1)}
+              >
+                <Arrow direction="right" />
+              </button>
+            </div>
           </div>
-        </div>}
+        )}
       </div>
-      <div ref={slidesRef} className="testimonial-slides" aria-live="polite" aria-atomic="true"
-        onTouchStart={(event) => { touch.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; }}
-        onTouchCancel={() => { touch.current = null; }} onTouchEnd={onTouchEnd}>
+      <div
+        ref={slidesRef}
+        className="testimonial-slides"
+        aria-live="polite"
+        aria-atomic="true"
+        onTouchStart={(event) => {
+          touch.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+        }}
+        onTouchCancel={() => {
+          touch.current = null;
+        }}
+        onTouchEnd={onTouchEnd}
+      >
         {testimonials.map((item, itemIndex) => (
-          <div key={item.id} className={`testimonial-slide${itemIndex === active ? ' is-active' : ''}`}
-            ref={itemIndex === active ? (element) => {
-              if (element && slidesRef.current) slidesRef.current.style.setProperty('--active-slide-height', `${element.offsetHeight}px`);
-            } : undefined}
-            aria-hidden={itemIndex !== active} role="group" aria-roledescription="slide"
-            aria-label={`${itemIndex + 1} of ${count}`}>
+          <div
+            key={item.id}
+            className={`testimonial-slide${itemIndex === active ? ' is-active' : ''}`}
+            ref={
+              itemIndex === active
+                ? (element) => {
+                    if (element && slidesRef.current)
+                      slidesRef.current.style.setProperty(
+                        '--active-slide-height',
+                        `${element.offsetHeight}px`,
+                      );
+                  }
+                : undefined
+            }
+            aria-hidden={itemIndex !== active}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${itemIndex + 1} of ${count}`}
+          >
             <figure className="testimonial-figure">
-              <blockquote><p>“{item.quote}”</p></blockquote>
+              <blockquote>
+                <p>“{item.quote}”</p>
+              </blockquote>
               <figcaption>
-                {item.sourceUrl ? <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" tabIndex={itemIndex === active ? undefined : -1} onClick={() => trackAnalyticsEvent('testimonial_link_click')}>
-                  {item.attribution}<Arrow direction="external" />
-                  <span className="testimonial-sr-only"> (view LinkedIn recommendations, opens in a new tab)</span>
-                </a> : item.attribution}
+                {item.sourceUrl ? (
+                  <a
+                    href={item.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={itemIndex === active ? undefined : -1}
+                    onClick={() => trackAnalyticsEvent('testimonial_link_click')}
+                  >
+                    {item.attribution}
+                    <Arrow direction="external" />
+                    <span className="testimonial-sr-only">
+                      {' '}
+                      (view LinkedIn recommendations, opens in a new tab)
+                    </span>
+                  </a>
+                ) : (
+                  item.attribution
+                )}
               </figcaption>
             </figure>
           </div>
         ))}
       </div>
-      {count > 1 && <div className="testimonial-desktop-controls">
-        <span className="testimonial-count" aria-hidden="true">{String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
-        <div className="testimonial-arrows">
-          <button type="button" aria-label={`Previous testimonial for ${roleLabel}`} onClick={() => move(-1)}><Arrow direction="left" /></button>
-          <button type="button" aria-label={`Next testimonial for ${roleLabel}`} onClick={() => move(1)}><Arrow direction="right" /></button>
+      {count > 1 && (
+        <div className="testimonial-desktop-controls">
+          <span className="testimonial-count" aria-hidden="true">
+            {String(active + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+          </span>
+          <div className="testimonial-arrows">
+            <button
+              type="button"
+              aria-label={`Previous testimonial for ${roleLabel}`}
+              onClick={() => move(-1)}
+            >
+              <Arrow direction="left" />
+            </button>
+            <button
+              type="button"
+              aria-label={`Next testimonial for ${roleLabel}`}
+              onClick={() => move(1)}
+            >
+              <Arrow direction="right" />
+            </button>
+          </div>
         </div>
-      </div>}
+      )}
     </section>
   );
 }

@@ -38,19 +38,27 @@ describe('PrivacyPreferences', () => {
 
   test('turning analytics off saves the choice and updates the status', async () => {
     fireEvent.click(await renderPreferences());
-    const toggle = screen.getByRole<HTMLInputElement>('switch', { name: 'Allow optional analytics' });
+    const toggle = screen.getByRole<HTMLInputElement>('switch', {
+      name: 'Allow optional analytics',
+    });
     expect(toggle.checked).toBe(true);
     fireEvent.click(toggle);
     expect(toggle.checked).toBe(false);
     expect(localStorage.getItem(PREFERENCE_KEY)).toBe('disabled');
-    expect(screen.getByText('Optional analytics are off for this browser and device.')).toBeTruthy();
+    expect(
+      screen.getByText('Optional analytics are off for this browser and device.'),
+    ).toBeTruthy();
   });
 
   test('explains when the choice cannot be saved', async () => {
-    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('storage unavailable'); });
+    const setItem = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('storage unavailable');
+    });
     try {
       fireEvent.click(await renderPreferences());
-      const toggle = screen.getByRole<HTMLInputElement>('switch', { name: 'Allow optional analytics' });
+      const toggle = screen.getByRole<HTMLInputElement>('switch', {
+        name: 'Allow optional analytics',
+      });
       fireEvent.click(toggle);
       expect(screen.getByRole('alert').textContent).toContain('could not save this preference');
       expect(toggle.checked).toBe(false);
