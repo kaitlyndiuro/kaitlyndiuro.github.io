@@ -56,7 +56,8 @@ a:hover {
   color: var(--accent-dark);
 }
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+.privacy-copy:focus-visible {
   outline: 3px solid var(--accent-dark);
   outline-offset: 4px;
   border-radius: 3px;

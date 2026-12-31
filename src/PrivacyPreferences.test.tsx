@@ -79,9 +79,10 @@ describe('PrivacyPreferences', () => {
     });
   });
 
-  test('shows the scroll hint only until the end of the text', async () => {
+  test('the privacy text can be scrolled by keyboard and shows a hint until the end', async () => {
     fireEvent.click(await renderPreferences());
-    const copy = document.querySelector('.privacy-copy')!;
+    const copy = screen.getByRole('region', { name: 'Privacy details' });
+    expect(copy.tabIndex).toBe(0);
     // jsdom has no layout, so give the text area a size: 300px of text in a 100px space.
     Object.defineProperties(copy, {
       scrollHeight: { value: 300 },

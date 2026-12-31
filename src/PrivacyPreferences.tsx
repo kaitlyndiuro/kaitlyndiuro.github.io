@@ -154,7 +154,15 @@ export function PrivacyPreferences() {
             </button>
           </div>
           <div className="privacy-copy-area">
-            <div ref={copyRef} className="privacy-copy" onScroll={updateScrollHint}>
+            {/* Tab can stop here, so the arrow keys can scroll the text. */}
+            <div
+              ref={copyRef}
+              className="privacy-copy"
+              role="region"
+              aria-label="Privacy details"
+              tabIndex={0}
+              onScroll={updateScrollHint}
+            >
               {privacyCopy}
             </div>
             {hasMoreBelow && (
