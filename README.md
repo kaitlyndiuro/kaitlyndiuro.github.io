@@ -9,7 +9,7 @@ A single-page site built with React, TypeScript and Vite, hosted on GitHub Pages
 - **Accessibility:** semantic landmarks, a skip link, visible focus states, managed dialog focus, and support for reduced-motion preferences.
 - **Privacy-conscious analytics:** Microsoft Clarity loads only after every check passes, and any failure leaves it off.
 - **Responsive and printable:** layouts from small phones to desktop, plus a print stylesheet.
-- **Tested before every deploy:** pull requests are linted and run the full suite, and any failure stops the release.
+- **Tested before every deploy:** linting, tests and the build must pass before the site is published. Pull requests also get screenshot comparisons.
 
 ## How analytics work
 
@@ -17,17 +17,17 @@ Before loading Clarity, the site checks that:
 
 1. The browser isn't sending a [Global Privacy Control](https://globalprivacycontrol.org/) signal.
 2. The visitor hasn't opted out in the Privacy & Analytics dialog.
-3. The URL has no query string or unrecognized fragment, so unexpected data is never recorded.
+3. The URL has no query string or unrecognized fragment, since those could contain unexpected data.
 4. A small Cloudflare Worker confirms that the visitor is in the United States. It returns only a yes or no.
 
-Opting out takes effect immediately, clears Clarity's cookies and is remembered on that browser.
+Opting out takes effect immediately and is remembered on that browser. If Clarity has already loaded on the page, the cookies it set on this site are cleared too.
 
 ## Project structure
 
 | Path                                                  | Contents                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------- |
 | `src/main.tsx`                                        | Page layout and sections                                      |
-| `src/copy.ts`, `src/resume.ts`, `src/testimonials.ts` | Site content, kept separate from components                   |
+| `src/copy.ts`, `src/resume.ts`, `src/testimonials.ts` | Most site content, kept separate from components              |
 | `src/TestimonialCarousel.tsx`                         | Testimonial carousel with button and swipe navigation         |
 | `src/PrivacyPreferences.tsx`                          | Privacy dialog                                                |
 | `src/analytics.ts`                                    | Analytics eligibility, consent and events                     |
@@ -43,14 +43,15 @@ npm ci
 npm run dev          # local development server
 npm run lint         # ESLint and Prettier checks
 npm run format       # apply Prettier formatting
-npm test             # lint, type-check, build and run all tests
+npm test             # run the Jest tests
+npm run build        # type-check and build the site
 npm run test:visual  # compare full-page screenshots at five widths
 ```
 
-Component tests use React Testing Library and Jest. The analytics logic, Worker and build output are tested with Node's built-in test runner.
+Jest tests the components (with React Testing Library), the analytics logic and the Worker.
 
-Playwright compares full-page screenshots on every pull request. The baselines are made on GitHub's Linux runners, so local results can differ slightly. To accept an intended visual change, add the `update-visual-baselines` label to the pull request.
+Playwright compares full-page screenshots on every pull request. The baselines are made on GitHub's Linux runners, so the tests may fail on other systems even when nothing has changed. To run them locally, first install the browser with `npx playwright install chromium`. To accept an intended visual change, add the `update-visual-baselines` label to the pull request.
 
 ## Deployment
 
-Merging to `main` runs the same checks and publishes `dist` to GitHub Pages through [GitHub Actions](.github/workflows/deploy.yml).
+Merging to `main` runs lint, tests and the build, then publishes `dist` to GitHub Pages through [GitHub Actions](.github/workflows/deploy.yml). Screenshot tests run only on pull requests.

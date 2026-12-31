@@ -1,5 +1,4 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
+import { expect, test } from '@jest/globals';
 import worker from './worker.mjs';
 
 const origin = 'https://kaitlyndiuro.github.io';
@@ -15,13 +14,10 @@ async function check(
   if (cf !== undefined) Object.defineProperty(request, 'cf', { value: cf });
 
   const response = await worker.fetch(request);
-  assert.equal(response.status, status);
-  assert.deepEqual(await response.json(), { analyticsAllowed: allowed });
-  assert.match(response.headers.get('Cache-Control'), /no-store/);
-  assert.equal(
-    response.headers.get('Access-Control-Allow-Origin'),
-    site === origin ? origin : null,
-  );
+  expect(response.status).toBe(status);
+  expect(await response.json()).toEqual({ analyticsAllowed: allowed });
+  expect(response.headers.get('Cache-Control')).toMatch(/no-store/);
+  expect(response.headers.get('Access-Control-Allow-Origin')).toBe(site === origin ? origin : null);
 }
 
 for (const regionCode of ['AL', 'NY', 'DC', 'PR', 'GU', 'VI', 'AS', 'MP', 'XX', undefined]) {
