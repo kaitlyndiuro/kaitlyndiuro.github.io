@@ -1,42 +1,57 @@
-# Kaitlyn Diuro — Resume website
+# kaitlyndiuro.github.io
 
-A responsive React and TypeScript portfolio built with Vite. The site is static and deploys to GitHub Pages through GitHub Actions.
+My resume website: **[kaitlyndiuro.github.io](https://kaitlyndiuro.github.io/)**
 
-## Publish with GitHub Pages
+A single-page site built with React, TypeScript and Vite, hosted on GitHub Pages. React is the only runtime dependency.
 
-This project is configured to publish from the user-site repository `kaitlyndiuro.github.io`. Its URL is `https://kaitlyndiuro.github.io/`.
+## Highlights
 
-1. Create a GitHub repository named `kaitlyndiuro.github.io` if it does not already exist.
-2. In this project directory, initialize Git and push the project to the repository's `main` branch:
+- **Accessibility:** semantic landmarks, a skip link, visible focus states, managed dialog focus, and support for reduced-motion preferences.
+- **Privacy-conscious analytics:** Microsoft Clarity loads only after every check passes, and any failure leaves it off.
+- **Responsive and printable:** layouts from small phones to desktop, plus a print stylesheet.
+- **Tested before every deploy:** linting, tests and the build must pass before the site is published. Pull requests also get screenshot comparisons.
 
-   ```sh
-   git init -b main
-   git add .
-   git commit -m "Prepare resume site for GitHub Pages"
-   git remote add origin https://github.com/kaitlyndiuro/kaitlyndiuro.github.io.git
-   git push -u origin main
-   ```
+## How analytics work
 
-3. In the repository, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**.
-4. Open **Actions** and wait for **Deploy resume to GitHub Pages** to complete. The site will be available at `https://<your-github-username>.github.io/`.
+Before loading Clarity, the site checks that:
 
-The workflow in `.github/workflows/deploy.yml` builds the site and publishes the `dist` directory on each push to `main`. In repository **Settings → Pages**, choose **GitHub Actions** as the source.
+1. The browser isn't sending a [Global Privacy Control](https://globalprivacycontrol.org/) signal.
+2. The visitor hasn't opted out in the Privacy & Analytics dialog.
+3. The URL has no query string or unrecognized fragment, since those could contain unexpected data.
+4. A small Cloudflare Worker confirms that the visitor is in the United States. It returns only a yes or no.
 
-## Local development
+Opting out takes effect immediately, clears the cookies Clarity set on this site and is remembered on that browser.
 
-Install Node.js 22, then run:
+## Project structure
+
+| Path                                                  | Contents                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------- |
+| `src/main.tsx`                                        | Page layout and sections                                      |
+| `src/copy.ts`, `src/resume.ts`, `src/testimonials.ts` | Most site content, kept separate from components              |
+| `src/TestimonialCarousel.tsx`                         | Testimonial carousel with button and swipe navigation         |
+| `src/PrivacyPreferences.tsx`                          | Privacy dialog                                                |
+| `src/analytics.ts`                                    | Analytics eligibility, consent and events                     |
+| `analytics/worker.mjs`                                | Cloudflare Worker for the location check, deployed separately |
+| `public/`                                             | Resume PDF and portrait                                       |
+
+## Development
+
+Requires Node.js 22.18 or later in the 22.x line.
 
 ```sh
-npm install
-npm run dev
+npm ci
+npm run dev          # local development server
+npm run lint         # ESLint and Prettier checks
+npm run format       # apply Prettier formatting
+npm test             # run the Jest tests
+npm run build        # type-check and build the site
+npm run test:visual  # compare full-page screenshots at five widths
 ```
 
-Run `npm run build` to type-check the code and build the static site in `dist`.
+Jest tests the components (with React Testing Library), the analytics logic and the Worker.
 
-## Editing the site
+Playwright compares full-page screenshots on every pull request. The baselines are made on GitHub's Linux runners, so the tests may fail on other systems even when nothing has changed. To run them locally, first install the browser with `npx playwright install chromium`. To accept an intended visual change, add the `update-visual-baselines` label to the pull request.
 
-- `src/resume.ts` contains the experience history.
-- `src/main.tsx` contains the page components, headline, skills, education, and resume download link.
-- `src/styles.css` contains the responsive design and accessibility-related styles.
-- `public/images/kaitlyn-diuro.jpg` is the optimized portrait used on the site.
-- `public/Kaitlyn_Diuro_Resume_Website.pdf` is the downloadable resume.
+## Deployment
+
+Merging to `main` runs lint, tests and the build, then publishes `dist` to GitHub Pages through [GitHub Actions](.github/workflows/deploy.yml). Screenshot tests run only on pull requests.
