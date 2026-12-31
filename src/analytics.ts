@@ -18,9 +18,8 @@ let status: AnalyticsStatus = 'checking';
 // Keeps analytics off for the rest of this page view, even if the browser
 // couldn't save the visitor's choice.
 let blockedInMemory = false;
-// Goes up by one each time analytics are turned off. A location check that
-// started earlier compares its saved number to this one, so a late "yes" can't
-// turn analytics back on.
+// Turning analytics off changes this number, so a location check that's still
+// running can tell it's out of date and ignore its result.
 let generation = 0;
 let controller: AbortController | undefined;
 // The check in progress or already finished, so calling it twice runs it once.
