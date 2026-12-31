@@ -1,0 +1,29 @@
+name: Site checks
+# Builds the site and runs the behavior, accessibility and link checks on every pull
+# request, because merging publishes the site. They're separate from the visual tests,
+# so it's clear whether the site looks different or stopped working.
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:checks
+        env:
+          CI: 'true'
+      # If a check fails, keep the report for two weeks so it can be downloaded.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: site-checks-report
+          path: playwright-report/
+          retention-days: 14

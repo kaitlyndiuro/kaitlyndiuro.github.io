@@ -9,7 +9,7 @@ A single-page site built with React, TypeScript and Vite, hosted on GitHub Pages
 - **Accessibility:** semantic landmarks, a skip link, visible focus states, managed dialog focus, and support for reduced-motion preferences.
 - **Privacy-conscious analytics:** Microsoft Clarity loads only after every check passes, and any failure leaves it off.
 - **Responsive and printable:** layouts from small phones to desktop, plus a print stylesheet.
-- **Tested before every deploy:** linting, tests and the build must pass before the site is published. Pull requests also get screenshot comparisons.
+- **Tested before every deploy:** linting, tests and the build must pass before the site is published. Pull requests also get screenshot comparisons and browser checks.
 
 ## How analytics work
 
@@ -46,12 +46,13 @@ npm run format       # apply Prettier formatting
 npm test             # run the Jest tests
 npm run build        # type-check and build the site
 npm run test:visual  # compare full-page screenshots at five widths
+npm run test:checks  # check links, navigation, the carousel and accessibility
 ```
 
 Jest tests the components (with React Testing Library), the analytics logic and the Worker.
 
-Playwright compares full-page screenshots on every pull request. The baselines are made on GitHub's Linux runners, so the tests may fail on other systems even when nothing has changed. To run them locally, first install the browser with `npx playwright install chromium`. To accept an intended visual change, add the `update-visual-baselines` label to the pull request.
+On every pull request, Playwright checks links, navigation, the carousel and accessibility in a browser, and compares full-page screenshots. The screenshot baselines are made on GitHub's Linux runners, so those tests may fail on other systems even when nothing has changed. To run them locally, first install the browser with `npx playwright install chromium`. To accept an intended visual change, add the `update-visual-baselines` label to the pull request.
 
 ## Deployment
 
-Merging to `main` runs lint, tests and the build, then publishes `dist` to GitHub Pages through [GitHub Actions](.github/workflows/deploy.yml). Screenshot tests run only on pull requests.
+Merging to `main` runs lint, tests and the build, then publishes `dist` to GitHub Pages through [GitHub Actions](.github/workflows/deploy.yml). Playwright tests run only on pull requests.
