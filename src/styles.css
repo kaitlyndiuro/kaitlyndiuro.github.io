@@ -827,7 +827,7 @@ li::marker {
     padding: 20px;
   }
   .site-footer {
-    align-items: flex-start;
+    align-items: baseline;
     padding-block: 18px;
   }
   .footer-links {
