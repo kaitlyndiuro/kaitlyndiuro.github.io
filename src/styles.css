@@ -245,8 +245,8 @@ h1 {
   color: white;
 }
 .button-secondary {
-  border-color: #aebdb6;
-  color: var(--ink-soft);
+  border-color: var(--accent-dark);
+  color: var(--accent-dark);
 }
 .button-secondary:hover {
   border-color: var(--accent-dark);
