@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { blockExternal } from './helpers';
 
 test('home page, full length', async ({ page }) => {
   // Keep the test offline except for the local site and the Google Fonts it uses.
@@ -30,4 +31,23 @@ test('home page, full length', async ({ page }) => {
   await page.waitForLoadState('networkidle');
 
   await expect(page).toHaveScreenshot('full-page.png', { fullPage: true });
+});
+
+test('Playground page, full length', async ({ page }) => {
+  await blockExternal(page);
+  await page.goto('/playground/');
+  await page.addStyleTag({
+    content:
+      '*, *::before, *::after { animation: none !important; transition: none !important; caret-color: transparent !important; }',
+  });
+  // The screenshots load lazily, so scroll down until every one has loaded.
+  for (const image of await page.locator('img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toHaveJSProperty('complete', true);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForLoadState('networkidle');
+
+  await expect(page).toHaveScreenshot('playground.png', { fullPage: true });
 });

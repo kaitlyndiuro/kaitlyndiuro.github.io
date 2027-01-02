@@ -2,7 +2,7 @@
 
 My resume website: **[kaitlyndiuro.github.io](https://kaitlyndiuro.github.io/)**
 
-A single-page site built with React, TypeScript and Vite, hosted on GitHub Pages. React is the only runtime dependency.
+A small site built with React, TypeScript and Vite, hosted on GitHub Pages. React is the only runtime dependency.
 
 ## Highlights
 
@@ -26,13 +26,16 @@ Opting out takes effect immediately, clears the cookies Clarity set on this site
 
 | Path                                                  | Contents                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------- |
-| `src/main.tsx`                                        | Page layout and sections                                      |
+| `src/main.tsx`                                        | Home page layout and sections                                 |
+| `playground/index.html`, `src/playground.tsx`         | Playground page                                               |
+| `src/projects.ts`                                     | Projects shown on the Playground page                         |
+| `src/SiteParts.tsx`                                   | Footer and links shared by both pages                         |
 | `src/copy.ts`, `src/resume.ts`, `src/testimonials.ts` | Most site content, kept separate from components              |
 | `src/TestimonialCarousel.tsx`                         | Testimonial carousel with button and swipe navigation         |
 | `src/PrivacyPreferences.tsx`                          | Privacy dialog                                                |
 | `src/analytics.ts`                                    | Analytics eligibility, consent and events                     |
 | `analytics/worker.mjs`                                | Cloudflare Worker for the location check, deployed separately |
-| `public/`                                             | Resume PDF and portrait                                       |
+| `public/`                                             | Resume PDF and images                                         |
 
 ## Development
 

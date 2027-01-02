@@ -1,45 +1,13 @@
-import { StrictMode } from 'react';
-import type { ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
 import { copy } from './copy';
 import { roles } from './resume';
 import { TestimonialCarousel } from './TestimonialCarousel';
-import { PrivacyPreferences } from './PrivacyPreferences';
 import { AnimatedHeadline } from './AnimatedHeadline';
-import {
-  handleAnalyticsStorage,
-  initializeAnalytics,
-  recheckAnalytics,
-  trackAnalyticsEvent,
-} from './analytics';
+import { trackAnalyticsEvent } from './analytics';
 import { trackSections } from './sectionTracking';
-import './styles.css';
+import { renderPage } from './renderPage';
+import { Footer, LinkedInLink, SkipLink } from './SiteParts';
 
-const linkedinUrl = 'https://www.linkedin.com/in/kaitlyndiuro';
 const menuSections = ['experience', 'skills', 'education'] as const;
-
-// The place is recorded with each click, to show which link people use.
-function LinkedInLink({
-  place,
-  className,
-  children,
-}: {
-  place: 'menu' | 'top_button' | 'footer';
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <a
-      className={className}
-      href={linkedinUrl}
-      target="_blank"
-      rel="noreferrer"
-      onClick={() => trackAnalyticsEvent('linkedin_click', place)}
-    >
-      {children} <span aria-hidden="true">↗</span>
-    </a>
-  );
-}
 
 function Header() {
   return (
@@ -199,24 +167,10 @@ function Education() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="site-footer">
-      <span className="footer-name">{copy.identity.name}</span>
-      <div className="footer-links">
-        <LinkedInLink place="footer">{copy.navigation.linkedin}</LinkedInLink>
-        <PrivacyPreferences />
-      </div>
-    </footer>
-  );
-}
-
 function App() {
   return (
     <>
-      <a className="skip-link" href="#main">
-        {copy.accessibility.skipToContent}
-      </a>
+      <SkipLink />
       <Header />
       <main className="container" id="main">
         <Hero />
@@ -224,33 +178,10 @@ function App() {
         <Skills />
         <Education />
       </main>
-      <div className="container">
-        <Footer />
-      </div>
+      <Footer />
     </>
   );
 }
 
-const rootElement = document.getElementById('root');
-if (!rootElement) throw new Error('Missing #root element.');
-
-createRoot(rootElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
-
+renderPage(<App />);
 trackSections();
-void initializeAnalytics();
-
-/*
- * The visitor's choice can change after the page loads, so check again when:
- * - another tab changes the saved choice (storage)
- * - the page is shown again, such as with the back button (pageshow)
- * - the visitor switches back to this tab (visibilitychange)
- */
-window.addEventListener('storage', handleAnalyticsStorage);
-window.addEventListener('pageshow', recheckAnalytics);
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') recheckAnalytics();
-});
