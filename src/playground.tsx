@@ -2,44 +2,36 @@ import { copy } from './copy';
 import { projects } from './projects';
 import type { Project } from './projects';
 import { trackAnalyticsEvent } from './analytics';
+import { BeakerIcon } from './icons';
 import { renderPage } from './renderPage';
-import { Footer, LinkedInLink, SkipLink } from './SiteParts';
+import { Footer, Header, SectionLinks, SkipLink } from './SiteParts';
 
-// A beaker, for the works-in-progress label.
-function BeakerIcon() {
+function PlaygroundHeader() {
   return (
-    <svg
-      className="beaker-icon"
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 3h6M10 3v6L4.6 18.2A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-2.8L14 9V3M7.5 14.5h9" />
-    </svg>
+    <Header brandUrl="../">
+      <a href="../">{copy.navigation.home}</a>
+      <SectionLinks homeUrl="../" />
+    </Header>
   );
 }
 
-function Header() {
+/*
+ * Small text looks jagged when the browser has to shrink a large picture a lot. Each
+ * screenshot comes in three sizes, so the browser can pick the one that fits the screen:
+ * 240 for an ordinary monitor, and 480 or 720 for sharper screens like a phone's.
+ */
+function Screenshot({ name, alt }: Project['screenshots'][number]) {
+  const file = (width: number) => `../images/playground/${name}-${width}.png`;
   return (
-    <header className="site-header">
-      <div className="container header-inner">
-        <a className="brand" href="../" aria-label={copy.accessibility.homeLink}>
-          {copy.identity.initials}
-          <span>.</span>
-        </a>
-        <nav aria-label={copy.navigation.ariaLabel}>
-          <a href="../">
-            <span aria-hidden="true">←</span> {copy.playground.backToHome}
-          </a>
-          <LinkedInLink place="menu">{copy.navigation.linkedin}</LinkedInLink>
-        </nav>
-      </div>
-    </header>
+    <img
+      src={file(720)}
+      srcSet={`${file(240)} 240w, ${file(480)} 480w, ${file(720)} 720w`}
+      sizes="240px"
+      alt={alt}
+      width="720"
+      height="1565"
+      loading="lazy"
+    />
   );
 }
 
@@ -75,7 +67,7 @@ function ProjectCard({ project }: { project: Project }) {
         </div>
         <div className="project-screenshots">
           {project.screenshots.map((shot) => (
-            <img key={shot.src} {...shot} loading="lazy" />
+            <Screenshot key={shot.name} {...shot} />
           ))}
         </div>
       </div>
@@ -109,7 +101,7 @@ function Playground() {
   return (
     <>
       <SkipLink />
-      <Header />
+      <PlaygroundHeader />
       <main className="container" id="main">
         <section className="playground-intro" aria-labelledby="page-title">
           <p className="section-label playground-label">

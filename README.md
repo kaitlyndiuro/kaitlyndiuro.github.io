@@ -29,7 +29,7 @@ Opting out takes effect immediately, clears the cookies Clarity set on this site
 | `src/main.tsx`                                        | Home page layout and sections                                 |
 | `playground/index.html`, `src/playground.tsx`         | Playground page                                               |
 | `src/projects.ts`                                     | Projects shown on the Playground page                         |
-| `src/SiteParts.tsx`                                   | Footer and links shared by both pages                         |
+| `src/SiteParts.tsx`, `src/Menu.tsx`                   | Header, menu and footer shared by both pages                  |
 | `src/copy.ts`, `src/resume.ts`, `src/testimonials.ts` | Most site content, kept separate from components              |
 | `src/TestimonialCarousel.tsx`                         | Testimonial carousel with button and swipe navigation         |
 | `src/PrivacyPreferences.tsx`                          | Privacy dialog                                                |

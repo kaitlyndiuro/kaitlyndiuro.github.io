@@ -26,7 +26,10 @@ for (const path of ['/', '/playground/']) {
       const url = new URL(href);
       if (url.origin === siteOrigin) {
         if (url.hash && url.pathname === '/' && !url.hash.startsWith('#!')) {
-          // A section link points to the element with the same id.
+          // A section link points to the element with the same id. The sections are on the
+          // home page, so open it first if the link came from another page.
+          if (new URL(page.url()).pathname !== '/') await page.goto('/');
+          await page.locator('h1').waitFor();
           if ((await page.locator(`[id="${decodeURIComponent(url.hash.slice(1))}"]`).count()) === 0)
             broken.push(`${href} (no such section)`);
         } else {

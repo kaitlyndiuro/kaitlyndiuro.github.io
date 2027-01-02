@@ -14,3 +14,9 @@ export async function blockExternal(page: Page) {
 
 // One phone and one desktop width are enough to cover both layouts, in each browser.
 export const CHECKED_PROJECTS = ['w402', 'w1280', 'webkit-w402', 'webkit-w1280'];
+
+// On phones the menu links are hidden until the menu button is pressed.
+export async function openMenuOnPhones(page: Page) {
+  const button = page.getByRole('button', { name: 'Menu', exact: true });
+  if (await button.isVisible()) await button.click();
+}

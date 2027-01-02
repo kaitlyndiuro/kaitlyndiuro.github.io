@@ -1,10 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
 /*
- * Phone, tablet and desktop widths, plus 420px, where the hero buttons change from
+ * Phone, tablet and desktop widths, plus 440px, where the hero buttons change from
  * stacked to side by side.
  */
-const widths = [360, 402, 420, 768, 1280];
+const widths = [360, 402, 440, 768, 1280];
 
 export default defineConfig({
   testDir: './e2e',

@@ -3,6 +3,7 @@
  */
 import type { ReactNode } from 'react';
 import { copy } from './copy';
+import { Menu } from './Menu';
 import { PrivacyPreferences } from './PrivacyPreferences';
 import { trackAnalyticsEvent } from './analytics';
 
@@ -36,6 +37,39 @@ export function SkipLink() {
     <a className="skip-link" href="#main">
       {copy.accessibility.skipToContent}
     </a>
+  );
+}
+
+const menuSections = ['experience', 'skills', 'education'] as const;
+
+// Menu links to the sections of the home page. Other pages pass the way back to it.
+export function SectionLinks({ homeUrl = '' }: { homeUrl?: string }) {
+  return menuSections.map((section) => (
+    <a
+      key={section}
+      href={`${homeUrl}#${section}`}
+      onClick={() => trackAnalyticsEvent('menu_click', section)}
+    >
+      {copy.navigation[section]}
+    </a>
+  ));
+}
+
+// The bar at the top of every page. Each page passes its own links, and LinkedIn comes last.
+export function Header({ brandUrl, children }: { brandUrl: string; children: ReactNode }) {
+  return (
+    <header className="site-header">
+      <div className="container header-inner">
+        <a className="brand" href={brandUrl} aria-label={copy.accessibility.homeLink}>
+          {copy.identity.initials}
+          <span>.</span>
+        </a>
+        <Menu>
+          {children}
+          <LinkedInLink place="menu">{copy.navigation.linkedin}</LinkedInLink>
+        </Menu>
+      </div>
+    </header>
   );
 }
 

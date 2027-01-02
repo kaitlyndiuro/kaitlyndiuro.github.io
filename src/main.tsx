@@ -1,36 +1,41 @@
+import type { ReactNode } from 'react';
 import { copy } from './copy';
 import { roles } from './resume';
 import { TestimonialCarousel } from './TestimonialCarousel';
 import { AnimatedHeadline } from './AnimatedHeadline';
 import { trackAnalyticsEvent } from './analytics';
 import { trackSections } from './sectionTracking';
+import { BeakerIcon, DownloadIcon } from './icons';
 import { renderPage } from './renderPage';
-import { Footer, LinkedInLink, SkipLink } from './SiteParts';
+import { Footer, Header, LinkedInLink, SectionLinks, SkipLink } from './SiteParts';
 
-const menuSections = ['experience', 'skills', 'education'] as const;
-
-function Header() {
+// The place is recorded with each click, to show which link people use.
+function PlaygroundLink({
+  place,
+  className,
+  children,
+}: {
+  place: 'menu' | 'top_button';
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <header className="site-header">
-      <div className="container header-inner">
-        <a className="brand" href="#top" aria-label={copy.accessibility.homeLink}>
-          {copy.identity.initials}
-          <span>.</span>
-        </a>
-        <nav aria-label={copy.navigation.ariaLabel}>
-          {menuSections.map((section) => (
-            <a
-              key={section}
-              href={`#${section}`}
-              onClick={() => trackAnalyticsEvent('menu_click', section)}
-            >
-              {copy.navigation[section]}
-            </a>
-          ))}
-          <LinkedInLink place="menu">{copy.navigation.linkedin}</LinkedInLink>
-        </nav>
-      </div>
-    </header>
+    <a
+      className={className}
+      href="./playground/"
+      onClick={() => trackAnalyticsEvent('playground_click', place)}
+    >
+      {children}
+    </a>
+  );
+}
+
+function HomeHeader() {
+  return (
+    <Header brandUrl="#top">
+      <SectionLinks />
+      <PlaygroundLink place="menu">{copy.navigation.playground}</PlaygroundLink>
+    </Header>
   );
 }
 
@@ -51,16 +56,20 @@ function Hero() {
         <p className="intro">{copy.hero.introduction}</p>
         <div className="actions">
           <LinkedInLink place="top_button" className="button button-primary">
-            {copy.hero.connectOnLinkedIn}
+            {copy.hero.linkedin}
           </LinkedInLink>
           <a
             className="button button-secondary"
             href="./Kaitlyn_Diuro_Resume_Website.pdf"
+            aria-label={copy.accessibility.downloadResume}
             download="Kaitlyn_Diuro_Resume_Website.pdf"
             onClick={() => trackAnalyticsEvent('resume_download')}
           >
-            {copy.hero.downloadResume}
+            {copy.hero.resume} <DownloadIcon />
           </a>
+          <PlaygroundLink place="top_button" className="button button-secondary">
+            {copy.hero.playground} <BeakerIcon />
+          </PlaygroundLink>
         </div>
       </div>
       <div className="hero-aside">
@@ -171,7 +180,7 @@ function App() {
   return (
     <>
       <SkipLink />
-      <Header />
+      <HomeHeader />
       <main className="container" id="main">
         <Hero />
         <Experience />

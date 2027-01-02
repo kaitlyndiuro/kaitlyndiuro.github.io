@@ -4,7 +4,7 @@
  * has no layout or scrolling. These check that the finished site works as a whole.
  */
 import { expect, test } from '@playwright/test';
-import { blockExternal, CHECKED_PROJECTS } from './helpers';
+import { blockExternal, CHECKED_PROJECTS, openMenuOnPhones } from './helpers';
 
 // One phone and one desktop width are enough to cover both layouts.
 test.beforeEach(async ({ page }, testInfo) => {
@@ -20,6 +20,7 @@ test.beforeEach(async ({ page }, testInfo) => {
 test('navigation links jump to their sections', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   for (const id of ['experience', 'skills', 'education']) {
+    await openMenuOnPhones(page);
     await nav.locator(`a[href="#${id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect(page.locator(`#${id}`)).toBeInViewport();
@@ -34,6 +35,7 @@ test('navigation links jump to their sections', async ({ page }) => {
 test('navigation links land the section just under the header', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Main navigation' });
   for (const id of ['experience', 'skills']) {
+    await openMenuOnPhones(page);
     await nav.locator(`a[href="#${id}"]`).click();
     // The page scrolls smoothly, so wait until the section stops moving. It should end
     // close under the header, not hidden behind it and not far below it.
@@ -52,6 +54,18 @@ test('navigation links land the section just under the header', async ({ page })
     }, id);
     expect(gap).toBeLessThan(40);
   }
+});
+
+// The home page isn't loaded yet when the link is clicked, so this checks it still scrolls.
+test('the Playground menu opens the right section of the home page', async ({ page }) => {
+  await page.goto('/playground/');
+  await openMenuOnPhones(page);
+  await page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Skills' })
+    .click();
+  await expect(page).toHaveURL(/\/#skills$/);
+  await expect(page.locator('#skills')).toBeInViewport();
 });
 
 /*

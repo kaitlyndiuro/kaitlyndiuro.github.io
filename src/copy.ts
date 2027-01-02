@@ -6,21 +6,24 @@ export const copy = {
   },
   navigation: {
     ariaLabel: 'Main navigation',
+    menuButton: 'Menu',
+    home: 'Home',
     experience: 'Experience',
     skills: 'Skills',
     education: 'Education',
+    playground: 'Playground',
     linkedin: 'LinkedIn',
   },
   accessibility: {
     skipToContent: 'Skip to content',
     homeLink: 'KD, Kaitlyn Diuro home',
+    downloadResume: 'Download resume',
     portraitAlt: 'Kaitlyn Diuro',
   },
   playground: {
     label: 'Works in progress',
     title: 'Playground',
     introduction: "Imperfect things I've been toying with lately.",
-    backToHome: 'Back to home',
     tryItLive: 'Try it live',
     github: 'GitHub',
     builtWith: 'Built with',
@@ -31,8 +34,9 @@ export const copy = {
     headlineSecond: 'Making engineering teams more effective.',
     introduction:
       'Software engineer with over 8 years of experience across consumer banking and commercial lending, specializing in React, JavaScript, modular architecture, and AI-empowered engineering workflows.',
-    connectOnLinkedIn: 'Connect on LinkedIn',
-    downloadResume: 'Download my resume',
+    linkedin: 'LinkedIn',
+    resume: 'Resume',
+    playground: 'My Playground',
   },
   sections: {
     experience: { id: 'experience-title', number: '01', label: 'Career', title: 'Experience' },

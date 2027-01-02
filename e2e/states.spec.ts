@@ -1,10 +1,10 @@
 /*
  * Screenshots of parts of the page that the full-page screenshots never show: the open
- * privacy dialog and the carousel after it has moved on. Like the full-page test, they
+ * privacy dialog, the open phone menu and the carousel after it has moved on. Like the full-page test, they
  * run with reduced motion and no outside requests.
  */
 import { expect, test } from '@playwright/test';
-import { blockExternal, CHECKED_PROJECTS } from './helpers';
+import { blockExternal, CHECKED_PROJECTS, openMenuOnPhones } from './helpers';
 
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(
@@ -33,6 +33,13 @@ test('privacy dialog, open', async ({ page }) => {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   await expect(page).toHaveScreenshot('privacy-dialog.png');
+});
+
+test('phone menu, open', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.endsWith('w402'), 'larger screens show the links in a row');
+  await openMenuOnPhones(page);
+  await expect(page.getByRole('link', { name: 'Playground', exact: true })).toBeVisible();
+  await expect(page).toHaveScreenshot('phone-menu.png');
 });
 
 // The first slide is already in the full-page screenshots, so these show the next two.
