@@ -1,12 +1,15 @@
 name: Update visual baselines
 # Runs only when the "update-visual-baselines" label is added to a pull request
 # from this repository. It regenerates the screenshots on GitHub's machines,
-# commits them to the pull request branch, then re-runs the tests to confirm.
+# commits them to the pull request branch, starts the pull request's checks on the
+# new commit, then re-runs the tests to confirm.
 on:
   pull_request:
     types: [labeled]
 permissions:
   contents: write
+  # Needed to start the other checks.
+  actions: write
 jobs:
   update:
     if: >-
@@ -27,6 +30,7 @@ jobs:
         env:
           CI: 'true'
       - name: Commit updated baselines
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -36,7 +40,19 @@ jobs:
           else
             git commit -m "Update visual baselines"
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
+      # GitHub doesn't start checks for commits made by a workflow, so start them here.
+      # Without this, the pull request would wait forever for its required checks.
+      - name: Start the checks on the new commit
+        if: steps.commit.outputs.pushed == 'true'
+        run: |
+          for workflow in ci.yml site-checks.yml visual-tests.yml; do
+            gh workflow run "$workflow" --ref "$BRANCH"
+          done
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          GH_TOKEN: ${{ github.token }}
       - name: Confirm the tests now pass
         run: npm run test:visual
         env:

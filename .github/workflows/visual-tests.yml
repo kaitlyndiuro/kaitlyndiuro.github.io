@@ -1,6 +1,8 @@
 name: Visual tests
 on:
   pull_request:
+  # Lets the baseline workflow start these checks after it commits new screenshots.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
