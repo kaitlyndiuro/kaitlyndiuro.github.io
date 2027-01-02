@@ -29,15 +29,21 @@ test('shows every project with its details and screenshots', () => {
   }
 });
 
-test('"Try it live" opens the project safely in a new tab and is counted', () => {
+test('"Try it live" and "GitHub" open safely in a new tab and are counted', () => {
   const [project] = projects;
-  const link = screen.getByRole('link', { name: /Try it live/ });
-  expect(link.getAttribute('href')).toBe(project.liveUrl);
-  expect(link.getAttribute('target')).toBe('_blank');
-  expect(link.getAttribute('rel')).toBe('noreferrer');
+  for (const [name, url, detail] of [
+    [/Try it live/, project.liveUrl, `${project.id}_live`],
+    [/GitHub/, project.githubUrl, `${project.id}_github`],
+  ] as const) {
+    trackEvent.mockClear();
+    const link = screen.getByRole('link', { name });
+    expect(link.getAttribute('href')).toBe(url);
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noreferrer');
 
-  fireEvent.click(link);
-  expect(trackEvent.mock.calls).toEqual([['project_link_click', project.id]]);
+    fireEvent.click(link);
+    expect(trackEvent.mock.calls).toEqual([['project_link_click', detail]]);
+  }
 });
 
 test('the header links back to the home page', () => {

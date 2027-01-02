@@ -1078,7 +1078,4 @@ li::marker {
   .playground-intro h1 {
     font-size: clamp(40px, 12vw, 52px);
   }
-  .project .actions .button {
-    width: 100%;
-  }
 }

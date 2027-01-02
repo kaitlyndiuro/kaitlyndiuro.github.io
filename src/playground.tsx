@@ -58,9 +58,18 @@ function ProjectCard({ project }: { project: Project }) {
               href={project.liveUrl}
               target="_blank"
               rel="noreferrer"
-              onClick={() => trackAnalyticsEvent('project_link_click', project.id)}
+              onClick={() => trackAnalyticsEvent('project_link_click', `${project.id}_live`)}
             >
               {copy.playground.tryItLive} <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              className="button button-secondary"
+              href={project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => trackAnalyticsEvent('project_link_click', `${project.id}_github`)}
+            >
+              {copy.playground.github} <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>

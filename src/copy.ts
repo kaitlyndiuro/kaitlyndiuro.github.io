@@ -22,6 +22,7 @@ export const copy = {
     introduction: "Imperfect things I've been toying with lately.",
     backToHome: 'Back to home',
     tryItLive: 'Try it live',
+    github: 'GitHub',
     builtWith: 'Built with',
     stillFiguringOut: 'Still figuring out',
   },

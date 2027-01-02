@@ -10,6 +10,7 @@ export type Project = {
   label: string;
   summary: string;
   liveUrl: string;
+  githubUrl: string;
   screenshots: { src: string; alt: string; width: number; height: number }[];
   details: { title: string; text: string }[];
   builtWith: string[];
@@ -23,6 +24,7 @@ export const projects: Project[] = [
     label: 'Study tool',
     summary: 'A small quiz app for practicing technical interview fundamentals in short sessions.',
     liveUrl: 'https://recall-loop-app.vercel.app',
+    githubUrl: 'https://github.com/kaitlyndiuro/recall-loop',
     screenshots: [
       {
         src: '../images/playground/recallloop-question.png',
