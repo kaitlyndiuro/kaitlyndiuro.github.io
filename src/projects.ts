@@ -62,6 +62,6 @@ export const projects: Project[] = [
       'Playwright',
     ],
     stillFiguringOut:
-      "I'm refining and testing it in multiple browsers for behavior and accessibility, particularly on mobile.",
+      "I'm refining and testing it in multiple browsers for behavior and accessibility, particularly on mobile. I'm also standardizing its project setup with a new shared engineering standards library.",
   },
 ];
