@@ -4,12 +4,12 @@
  * has no layout or scrolling. These check that the finished site works as a whole.
  */
 import { expect, test } from '@playwright/test';
-import { blockExternal } from './helpers';
+import { blockExternal, CHECKED_PROJECTS } from './helpers';
 
 // One phone and one desktop width are enough to cover both layouts.
 test.beforeEach(async ({ page }, testInfo) => {
   test.skip(
-    !['w402', 'w1280'].includes(testInfo.project.name),
+    !CHECKED_PROJECTS.includes(testInfo.project.name),
     'runs at phone and desktop widths only',
   );
   await blockExternal(page);
@@ -23,6 +23,34 @@ test('navigation links jump to their sections', async ({ page }) => {
     await nav.locator(`a[href="#${id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect(page.locator(`#${id}`)).toBeInViewport();
+  }
+});
+
+/*
+ * Checks where the section lands, not just that it is visible. Two spacing rules once
+ * added up and left the section far below the header. Education is the last section, so
+ * the page can't scroll far enough to put it at the top, and it is left out.
+ */
+test('navigation links land the section just under the header', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  for (const id of ['experience', 'skills']) {
+    await nav.locator(`a[href="#${id}"]`).click();
+    // The page scrolls smoothly, so wait until the section stops moving. It should end
+    // close under the header, not hidden behind it and not far below it.
+    await expect
+      .poll(() =>
+        page.evaluate((sectionId) => {
+          const header = document.querySelector('header')!.getBoundingClientRect().bottom;
+          const top = document.getElementById(sectionId)!.getBoundingClientRect().top;
+          return Math.round(top - header);
+        }, id),
+      )
+      .toBeGreaterThanOrEqual(0);
+    const gap = await page.evaluate((sectionId) => {
+      const header = document.querySelector('header')!.getBoundingClientRect().bottom;
+      return document.getElementById(sectionId)!.getBoundingClientRect().top - header;
+    }, id);
+    expect(gap).toBeLessThan(40);
   }
 });
 

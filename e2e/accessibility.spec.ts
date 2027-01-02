@@ -6,12 +6,12 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { blockExternal } from './helpers';
+import { blockExternal, CHECKED_PROJECTS } from './helpers';
 
 test('no serious or critical accessibility problems', async ({ page }, testInfo) => {
   // One phone and one desktop width are enough to cover both layouts.
   test.skip(
-    !['w402', 'w1280'].includes(testInfo.project.name),
+    !CHECKED_PROJECTS.includes(testInfo.project.name),
     'runs at phone and desktop widths only',
   );
   await blockExternal(page);

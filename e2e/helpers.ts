@@ -11,3 +11,6 @@ export async function blockExternal(page: Page) {
     return allowed.includes(hostname) ? route.continue() : route.abort();
   });
 }
+
+// One phone and one desktop width are enough to cover both layouts, in each browser.
+export const CHECKED_PROJECTS = ['w402', 'w1280', 'webkit-w402', 'webkit-w1280'];
