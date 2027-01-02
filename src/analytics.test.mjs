@@ -132,6 +132,14 @@ describe('loading Clarity', () => {
     expect(site.sentToClarity('event')).toEqual([['event', 'linkedin_click']]);
   });
 
+  test('saves the detail as a tag, so visits can be filtered by it', async () => {
+    const site = await openSiteWithClarity();
+
+    site.analytics.trackAnalyticsEvent('linkedin_click', 'footer');
+    expect(site.sentToClarity('event')).toEqual([['event', 'linkedin_click']]);
+    expect(site.sentToClarity('set')).toEqual([['set', 'linkedin_click', 'footer']]);
+  });
+
   test('asks the Worker for the location without sending cookies', async () => {
     const site = await openSite();
     await site.analytics.initializeAnalytics();
@@ -304,5 +312,55 @@ describe('coming back to the page', () => {
 
     expect(site.analytics.getAnalyticsStatus()).toBe('disabled');
     expect(site.reloadCount()).toBe(1);
+  });
+});
+
+describe('recording the sections a visitor reaches', () => {
+  // Stands in for the browser feature that reports when a section is on screen.
+  function watchSections() {
+    const watched = new Set();
+    let report;
+    globalThis.IntersectionObserver = class {
+      constructor(callback) {
+        report = (entries) => callback(entries, this);
+      }
+      observe(section) {
+        watched.add(section.id);
+      }
+      unobserve(section) {
+        watched.delete(section.id);
+      }
+    };
+    globalThis.document.querySelectorAll = () => [{ id: 'experience' }, { id: 'skills' }];
+    return {
+      watched,
+      scrollTo: (id, isIntersecting = true) => report([{ isIntersecting, target: { id } }]),
+    };
+  }
+
+  test('records each section once, when it comes into view', async () => {
+    const site = await openSite();
+    const sections = watchSections();
+    const { trackSections } = await import('./sectionTracking');
+    trackSections();
+    await site.analytics.initializeAnalytics();
+    site.clarityFinishesLoading();
+
+    sections.scrollTo('skills', false);
+    expect(site.sentToClarity('set')).toEqual([]);
+
+    sections.scrollTo('experience');
+    expect(site.sentToClarity('set')).toEqual([['set', 'section_reached', 'experience']]);
+    expect([...sections.watched]).toEqual(['skills']);
+  });
+
+  test('watches nothing while analytics are off', async () => {
+    const site = await openSite({ savedChoice: 'disabled' });
+    const sections = watchSections();
+    const { trackSections } = await import('./sectionTracking');
+    trackSections();
+    await site.analytics.initializeAnalytics();
+
+    expect(sections.watched.size).toBe(0);
   });
 });

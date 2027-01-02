@@ -17,7 +17,13 @@
 export type AnalyticsStatus =
   'checking' | 'enabled' | 'disabled' | 'gpc' | 'unavailable' | 'region-blocked' | 'error';
 
-type AnalyticsEvent = 'resume_download' | 'linkedin_click' | 'testimonial_link_click';
+type AnalyticsEvent =
+  | 'resume_download'
+  | 'linkedin_click'
+  | 'menu_click'
+  | 'section_reached'
+  | 'testimonial_browse'
+  | 'testimonial_link_click';
 
 const PREFERENCE_KEY = 'analytics-preference';
 const REOPEN_DIALOG_KEY = 'reopen-privacy-dialog';
@@ -281,9 +287,15 @@ export function initializeAnalytics() {
   return initialization;
 }
 
-export function trackAnalyticsEvent(event: AnalyticsEvent) {
+/*
+ * Records that something happened, such as a click on a LinkedIn link. The optional
+ * detail says which one, such as 'footer'. Clarity saves it as a tag with the same name
+ * as the event, so visits can be filtered by it.
+ */
+export function trackAnalyticsEvent(event: AnalyticsEvent, detail?: string) {
   if (!clarityReady || isBlocked()) return;
   callClarity('event', event);
+  if (detail) callClarity('set', event, detail);
 }
 
 /*
