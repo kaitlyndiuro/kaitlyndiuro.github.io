@@ -1,9 +1,14 @@
 import { afterEach } from '@jest/globals';
 import { cleanup } from '@testing-library/react';
 
-// jsdom has no layout engine, so it does not provide ResizeObserver.
+/*
+ * jsdom has no layout engine, so it does not provide ResizeObserver. Like the real
+ * one, this stand-in throws an error if it's given something that isn't an element.
+ */
 globalThis.ResizeObserver = class {
-  observe() {}
+  observe(target: Element) {
+    if (!(target instanceof Element)) throw new TypeError('Expected an element.');
+  }
   unobserve() {}
   disconnect() {}
 };
