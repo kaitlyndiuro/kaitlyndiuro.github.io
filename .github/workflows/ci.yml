@@ -2,6 +2,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+  # Lets the baseline workflow start these checks after it commits new screenshots.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

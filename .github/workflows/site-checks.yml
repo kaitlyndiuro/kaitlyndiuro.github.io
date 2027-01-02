@@ -4,6 +4,8 @@ name: Site checks
 # so it's clear whether the site looks different or stopped working.
 on:
   pull_request:
+  # Lets the baseline workflow start these checks after it commits new screenshots.
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
