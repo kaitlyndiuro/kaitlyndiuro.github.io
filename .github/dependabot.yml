@@ -1,0 +1,22 @@
+# Checks once a week for newer versions and opens pull requests.
+# Updates are grouped so you get one PR per ecosystem, not one per package.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      npm-updates:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions-updates:
+        patterns: ['*']
