@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
-    "test": "jest",
+    "test": "jest --coverage",
     "preview": "vite preview",
     "test:visual": "playwright test e2e/full-page.spec.ts",
     "test:checks": "playwright test e2e/behavior.spec.ts e2e/accessibility.spec.ts e2e/links.spec.ts",

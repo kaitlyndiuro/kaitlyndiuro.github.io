@@ -1,8 +1,14 @@
-import { expect, test } from '@jest/globals';
-import { act, screen, within } from '@testing-library/react';
+import { beforeAll, beforeEach, describe, expect, jest, test } from '@jest/globals';
+import { act, fireEvent, screen, within } from '@testing-library/react';
+import * as analytics from './analytics';
 import { roles } from './resume';
 
-test('shows testimonials only under the roles that have them', async () => {
+// Watch these two functions without letting them do anything.
+const trackEvent = jest.spyOn(analytics, 'trackAnalyticsEvent').mockImplementation(() => {});
+const recheck = jest.spyOn(analytics, 'recheckAnalytics').mockImplementation(() => {});
+
+// Loading main.tsx draws the whole page, so it's loaded once and shared by these tests.
+beforeAll(async () => {
   // jsdom does not implement matchMedia, which the animated headline uses.
   window.matchMedia = () =>
     ({
@@ -10,15 +16,64 @@ test('shows testimonials only under the roles that have them', async () => {
       addEventListener() {},
       removeEventListener() {},
     }) as unknown as MediaQueryList;
+  // jsdom can't follow links, so stop it from trying.
+  document.addEventListener('click', (event) => event.preventDefault());
   document.body.innerHTML = '<div id="root"></div>';
   await act(async () => {
     await import('./main');
   });
+});
 
+beforeEach(() => {
+  trackEvent.mockClear();
+  recheck.mockClear();
+});
+
+test('shows testimonials only under the roles that have them', () => {
   expect(roles.some((role) => role.testimonials)).toBe(true);
   for (const role of roles) {
     const article = screen.getByRole('heading', { name: role.title }).closest('article')!;
     const carousel = within(article).queryByRole('region', { name: /In their words/ });
     expect(carousel !== null).toBe(role.testimonials !== undefined);
   }
+});
+
+describe('link clicks', () => {
+  test.each([
+    ['header', () => within(screen.getByRole('banner')).getByRole('link', { name: /LinkedIn/ })],
+    ['main section', () => within(screen.getByRole('main')).getByRole('link', { name: /Connect/ })],
+    [
+      'footer',
+      () => within(screen.getByRole('contentinfo')).getByRole('link', { name: /LinkedIn/ }),
+    ],
+  ])('the LinkedIn link in the %s is counted', (_place, findLink) => {
+    fireEvent.click(findLink());
+    expect(trackEvent.mock.calls).toEqual([['linkedin_click']]);
+  });
+
+  test('the resume download is counted', () => {
+    fireEvent.click(screen.getByRole('link', { name: /resume/i }));
+    expect(trackEvent.mock.calls).toEqual([['resume_download']]);
+  });
+});
+
+describe('switching tabs', () => {
+  test.each([
+    ['rechecks analytics when the visitor comes back', 'visible', 1],
+    ['does nothing when the visitor leaves', 'hidden', 0],
+  ])('%s', (_name, visibilityState, expectedChecks) => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      value: visibilityState,
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(recheck).toHaveBeenCalledTimes(expectedChecks);
+  });
+});
+
+// Keep this last, because it loads main.tsx again on an empty page.
+test('reports a clear error when the page has no #root element', async () => {
+  document.body.innerHTML = '';
+  jest.resetModules();
+  await expect(import('./main')).rejects.toThrow('Missing #root element.');
 });
