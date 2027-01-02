@@ -1,6 +1,9 @@
 name: Deploy resume to GitHub Pages
-# Publishes the site when a pull request is merged. If lint, a test or the build
-# fails, the deploy job never runs and the current site stays up.
+# Publishes the site when a pull request is merged. Before publishing it runs
+# everything a pull request has to pass: lint, tests and the build, plus the
+# browser checks (including the link check) and the screenshot comparisons.
+# If any of them fails, the deploy job never runs and the current site stays up.
+# A dead external link (404 or 410) stops publishing the same way.
 on:
   push:
     branches: [main]
@@ -29,8 +32,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+  # These reuse the workflows that run on pull requests, so the merged code is
+  # checked again before it goes live.
+  checks:
+    uses: ./.github/workflows/site-checks.yml
+  visual:
+    uses: ./.github/workflows/visual-tests.yml
   deploy:
-    needs: build
+    needs: [build, checks, visual]
     runs-on: ubuntu-latest
     environment:
       name: github-pages
