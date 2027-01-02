@@ -1,16 +1,23 @@
-# Checks once a week for newer versions and opens pull requests.
-# Updates are grouped so you get one PR per ecosystem, not one per package.
+# Checks for newer versions once a week and opens pull requests.
 version: 2
 updates:
+  # Small npm updates share one PR. Each big one gets its own, so a big update
+  # that isn't ready can't hold up the small ones.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
       day: monday
     groups:
-      npm-updates:
+      # Big Vite updates include its React plugin, because the two have to match.
+      vite-major:
+        patterns: ['vite', '@vitejs/plugin-react']
+        update-types: ['major']
+      npm-small-updates:
         patterns: ['*']
+        update-types: ['minor', 'patch']
 
+  # All GitHub Actions updates share one PR.
   - package-ecosystem: github-actions
     directory: /
     schedule:
