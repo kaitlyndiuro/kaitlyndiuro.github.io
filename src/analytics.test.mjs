@@ -3,7 +3,16 @@
  * out. Nothing real is contacted, because openSite() below makes a fake site.
  */
 
-import { afterAll, beforeAll, describe, expect, jest, test } from '@jest/globals';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 
 const SITE = 'https://kaitlyndiuro.github.io';
 const WORKER = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
@@ -316,51 +325,75 @@ describe('coming back to the page', () => {
 });
 
 describe('recording the sections a visitor reaches', () => {
-  // Stands in for the browser feature that reports when a section is on screen.
-  function watchSections() {
-    const watched = new Set();
-    let report;
-    globalThis.IntersectionObserver = class {
-      constructor(callback) {
-        report = (entries) => callback(entries, this);
-      }
-      observe(section) {
-        watched.add(section.id);
-      }
-      unobserve(section) {
-        watched.delete(section.id);
-      }
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  /*
+   * Adds two sections, each as tall as the screen, to the fake site. scrollTo() moves
+   * to a distance from the top, and pause() waits long enough for a section to count.
+   */
+  async function openSiteWithSections(options) {
+    const site = await openSite(options);
+    const screenHeight = 800;
+    let scrolled = 0;
+    let onScroll;
+    const section = (id, position) => ({
+      id,
+      getBoundingClientRect: () => ({
+        top: position - scrolled,
+        bottom: position - scrolled + screenHeight,
+      }),
+    });
+    globalThis.window.innerHeight = screenHeight;
+    globalThis.window.addEventListener = (name, listener) => {
+      onScroll = listener;
     };
-    globalThis.document.querySelectorAll = () => [{ id: 'experience' }, { id: 'skills' }];
+    globalThis.document.querySelectorAll = () => [
+      section('experience', 1000),
+      section('skills', 1800),
+    ];
+
+    const { trackSections } = await import('./sectionTracking');
+    trackSections();
+    await site.analytics.initializeAnalytics();
     return {
-      watched,
-      scrollTo: (id, isIntersecting = true) => report([{ isIntersecting, target: { id } }]),
+      ...site,
+      scrollTo: (distance) => {
+        scrolled = distance;
+        onScroll();
+      },
+      pause: () => jest.advanceTimersByTime(200),
+      isWatching: () => onScroll !== undefined,
+      reached: () => site.sentToClarity('set').map(([, , section]) => section),
     };
   }
 
-  test('records each section once, when it comes into view', async () => {
-    const site = await openSite();
-    const sections = watchSections();
-    const { trackSections } = await import('./sectionTracking');
-    trackSections();
-    await site.analytics.initializeAnalytics();
+  test('records each section once, when scrolling pauses there', async () => {
+    const site = await openSiteWithSections();
+    site.clarityFinishesLoading();
+    site.pause();
+    expect(site.reached()).toEqual([]);
+
+    site.scrollTo(1000);
+    site.pause();
+    site.scrollTo(1010);
+    site.pause();
+    expect(site.reached()).toEqual(['experience']);
+  });
+
+  test('skips sections that a menu link scrolls past', async () => {
+    const site = await openSiteWithSections();
     site.clarityFinishesLoading();
 
-    sections.scrollTo('skills', false);
-    expect(site.sentToClarity('set')).toEqual([]);
-
-    sections.scrollTo('experience');
-    expect(site.sentToClarity('set')).toEqual([['set', 'section_reached', 'experience']]);
-    expect([...sections.watched]).toEqual(['skills']);
+    site.scrollTo(1000);
+    jest.advanceTimersByTime(100);
+    site.scrollTo(1800);
+    site.pause();
+    expect(site.reached()).toEqual(['skills']);
   });
 
   test('watches nothing while analytics are off', async () => {
-    const site = await openSite({ savedChoice: 'disabled' });
-    const sections = watchSections();
-    const { trackSections } = await import('./sectionTracking');
-    trackSections();
-    await site.analytics.initializeAnalytics();
-
-    expect(sections.watched.size).toBe(0);
+    const site = await openSiteWithSections({ savedChoice: 'disabled' });
+    expect(site.isWatching()).toBe(false);
   });
 });
