@@ -48,8 +48,15 @@ test('"Try it live" and "GitHub" open safely in a new tab and are counted', () =
 
 test('the header links back to the home page', () => {
   const header = within(screen.getByRole('banner'));
-  expect(header.getByRole('link', { name: /Back to home/ }).getAttribute('href')).toBe('../');
+  expect(header.getByRole('link', { name: 'Home' }).getAttribute('href')).toBe('../');
   expect(header.getByRole('link', { name: /Kaitlyn Diuro home/ }).getAttribute('href')).toBe('../');
+});
+
+test('the menu links to the sections of the home page and counts clicks', () => {
+  const link = within(screen.getByRole('banner')).getByRole('link', { name: 'Skills' });
+  expect(link.getAttribute('href')).toBe('../#skills');
+  fireEvent.click(link);
+  expect(trackEvent.mock.calls).toEqual([['menu_click', 'skills']]);
 });
 
 test('the footer keeps the privacy settings', () => {

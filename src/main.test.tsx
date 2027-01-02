@@ -48,7 +48,7 @@ describe('link clicks', () => {
     [
       'main section',
       'top_button',
-      () => within(screen.getByRole('main')).getByRole('link', { name: /Connect/ }),
+      () => within(screen.getByRole('main')).getByRole('link', { name: 'LinkedIn' }),
     ],
     [
       'footer',
@@ -65,10 +65,27 @@ describe('link clicks', () => {
     expect(trackEvent.mock.calls).toEqual([['menu_click', 'skills']]);
   });
 
+  test.each([
+    ['menu', 'menu', () => within(screen.getByRole('banner'))],
+    ['main section', 'top_button', () => within(screen.getByRole('main'))],
+  ])('the Playground link in the %s is counted as %s', (_place, detail, findArea) => {
+    const link = findArea().getByRole('link', { name: /Playground/ });
+    expect(link.getAttribute('href')).toBe('./playground/');
+    fireEvent.click(link);
+    expect(trackEvent.mock.calls).toEqual([['playground_click', detail]]);
+  });
+
   test('the resume download is counted', () => {
     fireEvent.click(screen.getByRole('link', { name: /resume/i }));
     expect(trackEvent.mock.calls).toEqual([['resume_download']]);
   });
+});
+
+test('smooth scrolling starts when the page has loaded', () => {
+  const page = document.documentElement;
+  page.classList.remove('smooth-scrolling');
+  window.dispatchEvent(new Event('load'));
+  expect(page.classList.contains('smooth-scrolling')).toBe(true);
 });
 
 describe('switching tabs', () => {

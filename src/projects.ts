@@ -11,7 +11,8 @@ export type Project = {
   summary: string;
   liveUrl: string;
   githubUrl: string;
-  screenshots: { src: string; alt: string; width: number; height: number }[];
+  // Each name has three files in public/images/playground, such as name-240.png.
+  screenshots: { name: string; alt: string }[];
   details: { title: string; text: string }[];
   builtWith: string[];
   stillFiguringOut: string;
@@ -27,16 +28,12 @@ export const projects: Project[] = [
     githubUrl: 'https://github.com/kaitlyndiuro/recall-loop',
     screenshots: [
       {
-        src: '../images/playground/recallloop-question.png',
+        name: 'recallloop-question',
         alt: 'RecallLoop on a phone, showing a JavaScript question with four answers to choose from',
-        width: 1206,
-        height: 2622,
       },
       {
-        src: '../images/playground/recallloop-results.png',
+        name: 'recallloop-results',
         alt: 'RecallLoop after a session, showing 4 of 5 correct and a score for each topic',
-        width: 1206,
-        height: 2622,
       },
     ],
     details: [

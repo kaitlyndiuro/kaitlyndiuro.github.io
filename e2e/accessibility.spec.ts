@@ -6,7 +6,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { blockExternal, CHECKED_PROJECTS } from './helpers';
+import { blockExternal, CHECKED_PROJECTS, openMenuOnPhones } from './helpers';
 
 for (const [name, path] of [
   ['home page', '/'],
@@ -28,6 +28,9 @@ for (const [name, path] of [
       await expect(page.locator('.animated-headline-phrase[data-active="true"]')).toHaveText(
         'favorite hire.',
       );
+
+    // On phones, check the page with its menu open, so the links are checked too.
+    await openMenuOnPhones(page);
 
     // The A and AA levels of WCAG 2.0 and 2.1, the accessibility standard most sites aim for.
     const { violations } = await new AxeBuilder({ page })

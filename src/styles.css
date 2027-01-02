@@ -35,8 +35,11 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 92px;
+}
+/* renderPage.tsx adds this once the page has loaded. */
+.smooth-scrolling {
+  scroll-behavior: smooth;
 }
 body {
   margin: 0;
@@ -108,6 +111,52 @@ nav {
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 8px 26px;
+}
+/* Three lines that turn into an X while the menu is open. Only phones show it. */
+.menu-button {
+  width: 44px;
+  height: 44px;
+  display: none;
+  place-items: center;
+  margin-right: -11px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.menu-button-lines,
+.menu-button-lines::before,
+.menu-button-lines::after {
+  width: 22px;
+  height: 2px;
+  display: block;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.16s ease;
+}
+.menu-button-lines::before,
+.menu-button-lines::after {
+  content: '';
+}
+.menu-button-lines::before {
+  transform: translateY(-7px);
+}
+.menu-button-lines::after {
+  transform: translateY(5px);
+}
+.menu-button[aria-expanded='true'] .menu-button-lines {
+  background: transparent;
+}
+.menu-button[aria-expanded='true'] .menu-button-lines::before,
+.menu-button[aria-expanded='true'] .menu-button-lines::after {
+  background: var(--ink);
+}
+.menu-button[aria-expanded='true'] .menu-button-lines::before {
+  transform: rotate(45deg);
+}
+.menu-button[aria-expanded='true'] .menu-button-lines::after {
+  transform: translateY(-2px) rotate(-45deg);
 }
 nav a,
 .footer-links a {
@@ -251,6 +300,11 @@ h1 {
 .button-secondary:hover {
   border-color: var(--accent-dark);
   background: var(--soft);
+}
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 .hero-aside {
   position: relative;
@@ -711,6 +765,13 @@ li::marker {
   }
 }
 
+/* Just above the phone layout, the photo leaves slightly too little room for three buttons. */
+@media (min-width: 681px) and (max-width: 720px) {
+  .hero-copy .button {
+    padding-inline: 12px;
+  }
+}
+
 @media (min-width: 681px) and (max-width: 1200px) {
   .headline {
     font-size: clamp(21px, 2.5vw, 27px);
@@ -737,6 +798,34 @@ li::marker {
     min-height: 40px;
     padding-inline: 6px;
     font-size: 12px;
+  }
+  /* On phones, the menu is a button that opens a list under the header. */
+  .menu-button {
+    display: grid;
+  }
+  .main-menu {
+    display: none;
+  }
+  .main-menu-open {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: grid;
+    justify-content: stretch;
+    gap: 0;
+    padding: 6px var(--gutter) 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 12px 24px rgb(20 35 31 / 8%);
+  }
+  nav.main-menu a {
+    min-height: 48px;
+    padding-inline: 0;
+    font-size: 15px;
+  }
+  nav.main-menu a + a {
+    border-top: 1px solid var(--line);
   }
   .hero {
     min-height: auto;
@@ -866,7 +955,7 @@ li::marker {
   }
 }
 
-@media (max-width: 419px) {
+@media (max-width: 439px) {
   .actions {
     flex-direction: column;
     align-items: stretch;
@@ -972,14 +1061,13 @@ li::marker {
 .playground-intro {
   padding-block: clamp(54px, 8vw, 92px) clamp(36px, 5vw, 56px);
 }
+.playground-intro h1 {
+  font-size: clamp(38px, 5vw, 60px);
+}
 .playground-label {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.beaker-icon {
-  width: 16px;
-  height: 16px;
 }
 .project {
   margin-bottom: clamp(42px, 6vw, 66px);
@@ -1009,13 +1097,19 @@ li::marker {
 /* Both screenshots show the same phone-shaped area, cropped from the top. */
 .project-screenshots img {
   display: block;
-  width: min(210px, calc(50% - 8px));
+  width: min(250px, calc(50% - 8px));
   height: auto;
   aspect-ratio: 402 / 874;
   object-fit: cover;
   object-position: top;
   border: 5px solid var(--ink);
   border-radius: 22px;
+}
+/* On wide screens, give the screenshots enough room to be readable. */
+@media (min-width: 1025px) {
+  .project-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  }
 }
 .project-details {
   margin: 0;
@@ -1074,8 +1168,5 @@ li::marker {
   .project-row {
     gap: 4px;
     padding-block: 16px;
-  }
-  .playground-intro h1 {
-    font-size: clamp(40px, 12vw, 52px);
   }
 }
