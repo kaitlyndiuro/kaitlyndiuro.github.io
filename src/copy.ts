@@ -16,6 +16,16 @@ export const copy = {
     homeLink: 'KD, Kaitlyn Diuro home',
     portraitAlt: 'Kaitlyn Diuro',
   },
+  playground: {
+    label: 'Works in progress',
+    title: 'Playground',
+    introduction: "Imperfect things I've been toying with lately.",
+    backToHome: 'Back to home',
+    tryItLive: 'Try it live',
+    github: 'GitHub',
+    builtWith: 'Built with',
+    stillFiguringOut: 'Still figuring out',
+  },
   hero: {
     headlineFirst: 'Building thoughtful user experiences.',
     headlineSecond: 'Making engineering teams more effective.',

@@ -21,6 +21,7 @@ type AnalyticsEvent =
   | 'resume_download'
   | 'linkedin_click'
   | 'menu_click'
+  | 'project_link_click'
   | 'section_reached'
   | 'testimonial_browse'
   | 'testimonial_link_click';
