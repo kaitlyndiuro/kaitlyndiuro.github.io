@@ -3,7 +3,16 @@
  * out. Nothing real is contacted, because openSite() below makes a fake site.
  */
 
-import { afterAll, beforeAll, describe, expect, jest, test } from '@jest/globals';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 
 const SITE = 'https://kaitlyndiuro.github.io';
 const WORKER = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
@@ -130,6 +139,14 @@ describe('loading Clarity', () => {
 
     site.analytics.trackAnalyticsEvent('linkedin_click');
     expect(site.sentToClarity('event')).toEqual([['event', 'linkedin_click']]);
+  });
+
+  test('saves the detail as a tag, so visits can be filtered by it', async () => {
+    const site = await openSiteWithClarity();
+
+    site.analytics.trackAnalyticsEvent('linkedin_click', 'footer');
+    expect(site.sentToClarity('event')).toEqual([['event', 'linkedin_click']]);
+    expect(site.sentToClarity('set')).toEqual([['set', 'linkedin_click', 'footer']]);
   });
 
   test('asks the Worker for the location without sending cookies', async () => {
@@ -446,5 +463,79 @@ describe('coming back to the page', () => {
 
     expect(site.analytics.getAnalyticsStatus()).toBe('disabled');
     expect(site.reloadCount()).toBe(1);
+  });
+});
+
+describe('recording the sections a visitor reaches', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  /*
+   * Adds two sections, each as tall as the screen, to the fake site. scrollTo() moves
+   * to a distance from the top, and pause() waits long enough for a section to count.
+   */
+  async function openSiteWithSections(options) {
+    const site = await openSite(options);
+    const screenHeight = 800;
+    let scrolled = 0;
+    let onScroll;
+    const section = (id, position) => ({
+      id,
+      getBoundingClientRect: () => ({
+        top: position - scrolled,
+        bottom: position - scrolled + screenHeight,
+      }),
+    });
+    globalThis.window.innerHeight = screenHeight;
+    globalThis.window.addEventListener = (name, listener) => {
+      onScroll = listener;
+    };
+    globalThis.document.querySelectorAll = () => [
+      section('experience', 1000),
+      section('skills', 1800),
+    ];
+
+    const { trackSections } = await import('./sectionTracking');
+    trackSections();
+    await site.analytics.initializeAnalytics();
+    return {
+      ...site,
+      scrollTo: (distance) => {
+        scrolled = distance;
+        onScroll();
+      },
+      pause: () => jest.advanceTimersByTime(200),
+      isWatching: () => onScroll !== undefined,
+      reached: () => site.sentToClarity('set').map(([, , section]) => section),
+    };
+  }
+
+  test('records each section once, when scrolling pauses there', async () => {
+    const site = await openSiteWithSections();
+    site.clarityFinishesLoading();
+    site.pause();
+    expect(site.reached()).toEqual([]);
+
+    site.scrollTo(1000);
+    site.pause();
+    site.scrollTo(1010);
+    site.pause();
+    expect(site.reached()).toEqual(['experience']);
+  });
+
+  test('skips sections that a menu link scrolls past', async () => {
+    const site = await openSiteWithSections();
+    site.clarityFinishesLoading();
+
+    site.scrollTo(1000);
+    jest.advanceTimersByTime(100);
+    site.scrollTo(1800);
+    site.pause();
+    expect(site.reached()).toEqual(['skills']);
+  });
+
+  test('watches nothing while analytics are off', async () => {
+    const site = await openSiteWithSections({ savedChoice: 'disabled' });
+    expect(site.isWatching()).toBe(false);
   });
 });

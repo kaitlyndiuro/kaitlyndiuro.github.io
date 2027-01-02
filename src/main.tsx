@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { copy } from './copy';
 import { roles } from './resume';
@@ -11,9 +12,34 @@ import {
   recheckAnalytics,
   trackAnalyticsEvent,
 } from './analytics';
+import { trackSections } from './sectionTracking';
 import './styles.css';
 
 const linkedinUrl = 'https://www.linkedin.com/in/kaitlyndiuro';
+const menuSections = ['experience', 'skills', 'education'] as const;
+
+// The place is recorded with each click, to show which link people use.
+function LinkedInLink({
+  place,
+  className,
+  children,
+}: {
+  place: 'menu' | 'top_button' | 'footer';
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      className={className}
+      href={linkedinUrl}
+      target="_blank"
+      rel="noreferrer"
+      onClick={() => trackAnalyticsEvent('linkedin_click', place)}
+    >
+      {children} <span aria-hidden="true">↗</span>
+    </a>
+  );
+}
 
 function Header() {
   return (
@@ -24,17 +50,16 @@ function Header() {
           <span>.</span>
         </a>
         <nav aria-label={copy.navigation.ariaLabel}>
-          <a href="#experience">{copy.navigation.experience}</a>
-          <a href="#skills">{copy.navigation.skills}</a>
-          <a href="#education">{copy.navigation.education}</a>
-          <a
-            href={linkedinUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => trackAnalyticsEvent('linkedin_click')}
-          >
-            {copy.navigation.linkedin} <span aria-hidden="true">↗</span>
-          </a>
+          {menuSections.map((section) => (
+            <a
+              key={section}
+              href={`#${section}`}
+              onClick={() => trackAnalyticsEvent('menu_click', section)}
+            >
+              {copy.navigation[section]}
+            </a>
+          ))}
+          <LinkedInLink place="menu">{copy.navigation.linkedin}</LinkedInLink>
         </nav>
       </div>
     </header>
@@ -57,15 +82,9 @@ function Hero() {
         <AnimatedHeadline />
         <p className="intro">{copy.hero.introduction}</p>
         <div className="actions">
-          <a
-            className="button button-primary"
-            href={linkedinUrl}
-            target="_blank"
-            rel="noreferrer"
-            onClick={() => trackAnalyticsEvent('linkedin_click')}
-          >
-            {copy.hero.connectOnLinkedIn} <span aria-hidden="true">↗</span>
-          </a>
+          <LinkedInLink place="top_button" className="button button-primary">
+            {copy.hero.connectOnLinkedIn}
+          </LinkedInLink>
           <a
             className="button button-secondary"
             href="./Kaitlyn_Diuro_Resume_Website.pdf"
@@ -185,14 +204,7 @@ function Footer() {
     <footer className="site-footer">
       <span className="footer-name">{copy.identity.name}</span>
       <div className="footer-links">
-        <a
-          href={linkedinUrl}
-          target="_blank"
-          rel="noreferrer"
-          onClick={() => trackAnalyticsEvent('linkedin_click')}
-        >
-          {copy.navigation.linkedin} <span aria-hidden="true">↗</span>
-        </a>
+        <LinkedInLink place="footer">{copy.navigation.linkedin}</LinkedInLink>
         <PrivacyPreferences />
       </div>
     </footer>
@@ -228,6 +240,7 @@ createRoot(rootElement).render(
   </StrictMode>,
 );
 
+trackSections();
 void initializeAnalytics();
 
 /*
