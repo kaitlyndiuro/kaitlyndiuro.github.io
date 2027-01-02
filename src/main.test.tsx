@@ -40,15 +40,29 @@ test('shows testimonials only under the roles that have them', () => {
 
 describe('link clicks', () => {
   test.each([
-    ['header', () => within(screen.getByRole('banner')).getByRole('link', { name: /LinkedIn/ })],
-    ['main section', () => within(screen.getByRole('main')).getByRole('link', { name: /Connect/ })],
     [
+      'header',
+      'menu',
+      () => within(screen.getByRole('banner')).getByRole('link', { name: /LinkedIn/ }),
+    ],
+    [
+      'main section',
+      'top_button',
+      () => within(screen.getByRole('main')).getByRole('link', { name: /Connect/ }),
+    ],
+    [
+      'footer',
       'footer',
       () => within(screen.getByRole('contentinfo')).getByRole('link', { name: /LinkedIn/ }),
     ],
-  ])('the LinkedIn link in the %s is counted', (_place, findLink) => {
+  ])('the LinkedIn link in the %s is counted as %s', (_place, detail, findLink) => {
     fireEvent.click(findLink());
-    expect(trackEvent.mock.calls).toEqual([['linkedin_click']]);
+    expect(trackEvent.mock.calls).toEqual([['linkedin_click', detail]]);
+  });
+
+  test('a menu link is counted with its section', () => {
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('link', { name: 'Skills' }));
+    expect(trackEvent.mock.calls).toEqual([['menu_click', 'skills']]);
   });
 
   test('the resume download is counted', () => {
