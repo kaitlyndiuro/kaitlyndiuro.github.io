@@ -273,7 +273,6 @@ h1 {
 .section {
   padding-block: clamp(42px, 6vw, 66px);
   border-top: 1px solid var(--line);
-  scroll-margin-top: 90px;
 }
 .section-heading {
   display: flex;
@@ -721,9 +720,6 @@ li::marker {
 @media (max-width: 680px) {
   :root {
     --gutter: 22px;
-  }
-  html {
-    scroll-padding-top: 120px;
   }
   .header-inner {
     min-height: auto;
