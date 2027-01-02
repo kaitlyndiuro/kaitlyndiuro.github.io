@@ -69,7 +69,10 @@ export function TestimonialCarousel({ roleLabel, testimonials }: Props) {
    * Adding count before taking the remainder lets "previous" on the first
    * testimonial wrap around to the last one.
    */
-  const move = (delta: number) => setIndex((current) => (current + delta + count) % count);
+  const move = (delta: number) => {
+    setIndex((current) => (current + delta + count) % count);
+    trackAnalyticsEvent('testimonial_browse', roleLabel);
+  };
   const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
     if (!touch.current) return;
     const dx = event.changedTouches[0].clientX - touch.current.x;

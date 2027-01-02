@@ -3,7 +3,16 @@
  * out. Nothing real is contacted, because openSite() below makes a fake site.
  */
 
-import { afterAll, beforeAll, describe, expect, jest, test } from '@jest/globals';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  jest,
+  test,
+} from '@jest/globals';
 
 const SITE = 'https://kaitlyndiuro.github.io';
 const WORKER = 'https://portfolio-analytics-geo.kaitlyndiuro.workers.dev';
@@ -85,7 +94,7 @@ async function openSite({
   };
   globalThis.fetch = (url, options) => {
     locationChecks.push({ url, options });
-    return checkLocation();
+    return checkLocation(options);
   };
 
   // The analytics code remembers things between calls, so load a fresh copy.
@@ -132,6 +141,14 @@ describe('loading Clarity', () => {
     expect(site.sentToClarity('event')).toEqual([['event', 'linkedin_click']]);
   });
 
+  test('saves the detail as a tag, so visits can be filtered by it', async () => {
+    const site = await openSiteWithClarity();
+
+    site.analytics.trackAnalyticsEvent('linkedin_click', 'footer');
+    expect(site.sentToClarity('event')).toEqual([['event', 'linkedin_click']]);
+    expect(site.sentToClarity('set')).toEqual([['set', 'linkedin_click', 'footer']]);
+  });
+
   test('asks the Worker for the location without sending cookies', async () => {
     const site = await openSite();
     await site.analytics.initializeAnalytics();
@@ -151,6 +168,7 @@ describe('loading Clarity', () => {
   test.each([
     ['the browser sends a privacy signal', { privacySignal: true }],
     ['the visitor opted out before', { savedChoice: 'disabled' }],
+    ['the saved choice is not one the site uses', { savedChoice: 'maybe' }],
     ['the URL has a query string', { search: '?token=private' }],
     ['the URL has an unknown fragment', { hash: '#private' }],
   ])('stays off without checking the location when %s', async (_reason, options) => {
@@ -179,6 +197,65 @@ describe('loading Clarity', () => {
     expect(site.scripts).toEqual([]);
     expect(site.sentToClarity('event')).toEqual([]);
   });
+});
+
+test('stays off when the browser blocks reading the saved choice', async () => {
+  const site = await openSite();
+  globalThis.localStorage.getItem = () => {
+    throw new Error('storage unavailable');
+  };
+  await site.analytics.initializeAnalytics();
+
+  expect(site.analytics.getAnalyticsStatus()).toBe('unavailable');
+  expect(site.locationChecks).toEqual([]);
+});
+
+test('gives up if the location check takes more than three seconds', async () => {
+  // A pretend clock, so the test doesn't really wait.
+  jest.useFakeTimers();
+  try {
+    const site = await openSite({
+      // Never answers, and fails only when analytics.ts cancels it.
+      checkLocation: ({ signal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('cancelled')));
+        }),
+    });
+    const starting = site.analytics.initializeAnalytics();
+    jest.advanceTimersByTime(2999);
+    expect(site.locationChecks[0].options.signal.aborted).toBe(false);
+    jest.advanceTimersByTime(1);
+    await starting;
+
+    expect(site.analytics.getAnalyticsStatus()).toBe('error');
+    expect(site.scripts).toEqual([]);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("reports an error when Clarity's script can't load", async () => {
+  const site = await openSite();
+  await site.analytics.initializeAnalytics();
+  site.scripts[0].onerror();
+
+  expect(site.analytics.getAnalyticsStatus()).toBe('error');
+});
+
+test("adds Clarity's script only once, even if analytics are turned on again", async () => {
+  const site = await openSiteWithClarity();
+  site.analytics.enablePreferenceFromDialog();
+  await site.analytics.initializeAnalytics();
+
+  expect(site.locationChecks).toHaveLength(2);
+  expect(site.scripts).toHaveLength(1);
+});
+
+test('recording an event does nothing if Clarity has gone missing', async () => {
+  const site = await openSiteWithClarity();
+  delete globalThis.window.clarity;
+
+  expect(() => site.analytics.trackAnalyticsEvent('linkedin_click')).not.toThrow();
 });
 
 describe('opting out', () => {
@@ -225,6 +302,60 @@ describe('opting out', () => {
     expect(site.savedChoice()).toBe('disabled');
     expect(globalThis.document.cookie).toMatch(clearedCookie);
     expect(site.scripts).toEqual([]);
+  });
+
+  test('while the answer is being read ignores a yes', async () => {
+    let finishReading;
+    let startedReading;
+    const reading = new Promise((resolve) => (startedReading = resolve));
+    const site = await openSite({
+      checkLocation: async () => ({
+        ok: true,
+        json: () => {
+          startedReading();
+          return new Promise((resolve) => (finishReading = resolve));
+        },
+      }),
+    });
+    const starting = site.analytics.initializeAnalytics();
+    await reading;
+    site.analytics.disablePreferenceFromDialog();
+    finishReading({ analyticsAllowed: true });
+    await starting;
+
+    expect(site.analytics.getAnalyticsStatus()).toBe('disabled');
+    expect(site.scripts).toEqual([]);
+  });
+
+  test('cancels the location check without showing an error', async () => {
+    const site = await openSite({
+      checkLocation: ({ signal }) =>
+        new Promise((_resolve, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('cancelled')));
+        }),
+    });
+    const starting = site.analytics.initializeAnalytics();
+    site.analytics.disablePreferenceFromDialog();
+    await starting;
+
+    expect(site.analytics.getAnalyticsStatus()).toBe('disabled');
+  });
+
+  test('ignores changes to other saved values in another tab', async () => {
+    const site = await openSiteWithClarity();
+    site.analytics.handleAnalyticsStorage({ key: 'something-else', newValue: 'disabled' });
+
+    expect(site.analytics.getAnalyticsStatus()).toBe('enabled');
+    expect(site.reloadCount()).toBe(0);
+  });
+
+  test('keeps the dialog closed if the browser blocks the reopen note', async () => {
+    const site = await openSite();
+    globalThis.sessionStorage.getItem = () => {
+      throw new Error('storage unavailable');
+    };
+
+    expect(site.analytics.takeDialogReopenRequest()).toBe(false);
   });
 
   test('and back in during the location check ignores the first answer', async () => {
@@ -282,6 +413,16 @@ test('opting back in checks the location again before loading Clarity', async ()
   expect(site.scripts).toHaveLength(1);
 });
 
+test("opting back in stays off if the choice can't be saved", async () => {
+  const site = await openSite({ savedChoice: 'disabled', storageFails: true });
+  await site.analytics.initializeAnalytics();
+  site.analytics.enablePreferenceFromDialog();
+
+  expect(site.analytics.getAnalyticsStatus()).toBe('unavailable');
+  expect(site.analytics.hasPreferencePersistenceFailed()).toBe(true);
+  expect(site.locationChecks).toEqual([]);
+});
+
 describe('coming back to the page', () => {
   test.each(['#top', '#main', '#experience', '#skills', '#education'])(
     'keeps analytics on when the URL ends in %s',
@@ -297,6 +438,24 @@ describe('coming back to the page', () => {
     },
   );
 
+  test('turns analytics off when the browser now sends a privacy signal', async () => {
+    const site = await openSiteWithClarity();
+    globalThis.navigator.globalPrivacyControl = true;
+    site.analytics.recheckAnalytics();
+
+    expect(site.analytics.getAnalyticsStatus()).toBe('gpc');
+    expect(site.reloadCount()).toBe(1);
+  });
+
+  test('turns analytics off when the visitor opted out elsewhere', async () => {
+    const site = await openSiteWithClarity();
+    globalThis.localStorage.setItem('analytics-preference', 'disabled');
+    site.analytics.recheckAnalytics();
+
+    expect(site.analytics.getAnalyticsStatus()).toBe('disabled');
+    expect(site.reloadCount()).toBe(1);
+  });
+
   test('turns analytics off when the URL has an unknown fragment', async () => {
     const site = await openSiteWithClarity();
     globalThis.location.hash = '#private';
@@ -304,5 +463,79 @@ describe('coming back to the page', () => {
 
     expect(site.analytics.getAnalyticsStatus()).toBe('disabled');
     expect(site.reloadCount()).toBe(1);
+  });
+});
+
+describe('recording the sections a visitor reaches', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  /*
+   * Adds two sections, each as tall as the screen, to the fake site. scrollTo() moves
+   * to a distance from the top, and pause() waits long enough for a section to count.
+   */
+  async function openSiteWithSections(options) {
+    const site = await openSite(options);
+    const screenHeight = 800;
+    let scrolled = 0;
+    let onScroll;
+    const section = (id, position) => ({
+      id,
+      getBoundingClientRect: () => ({
+        top: position - scrolled,
+        bottom: position - scrolled + screenHeight,
+      }),
+    });
+    globalThis.window.innerHeight = screenHeight;
+    globalThis.window.addEventListener = (name, listener) => {
+      onScroll = listener;
+    };
+    globalThis.document.querySelectorAll = () => [
+      section('experience', 1000),
+      section('skills', 1800),
+    ];
+
+    const { trackSections } = await import('./sectionTracking');
+    trackSections();
+    await site.analytics.initializeAnalytics();
+    return {
+      ...site,
+      scrollTo: (distance) => {
+        scrolled = distance;
+        onScroll();
+      },
+      pause: () => jest.advanceTimersByTime(200),
+      isWatching: () => onScroll !== undefined,
+      reached: () => site.sentToClarity('set').map(([, , section]) => section),
+    };
+  }
+
+  test('records each section once, when scrolling pauses there', async () => {
+    const site = await openSiteWithSections();
+    site.clarityFinishesLoading();
+    site.pause();
+    expect(site.reached()).toEqual([]);
+
+    site.scrollTo(1000);
+    site.pause();
+    site.scrollTo(1010);
+    site.pause();
+    expect(site.reached()).toEqual(['experience']);
+  });
+
+  test('skips sections that a menu link scrolls past', async () => {
+    const site = await openSiteWithSections();
+    site.clarityFinishesLoading();
+
+    site.scrollTo(1000);
+    jest.advanceTimersByTime(100);
+    site.scrollTo(1800);
+    site.pause();
+    expect(site.reached()).toEqual(['skills']);
+  });
+
+  test('watches nothing while analytics are off', async () => {
+    const site = await openSiteWithSections({ savedChoice: 'disabled' });
+    expect(site.isWatching()).toBe(false);
   });
 });
